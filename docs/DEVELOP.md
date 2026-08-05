@@ -168,20 +168,21 @@ The popup explains which of these it is; the causes are:
 | Cause | Sign | Fix |
 | --- | --- | --- |
 | Backend not running | Connection refused | `make serve` |
-| Something else on the port | `/healthz` returns 404 or unfamiliar JSON | `make serve PORT=9000`, then set the same URL in the popup |
+| Something else on the port | `/health` 404s, or answers without `"service": "clickbait-lens"` | `make serve PORT=9000`, then set the same URL in the popup |
 | Backend started after the popup opened | Was offline, now is not | Reopen the popup, or press Retry |
 | Non-localhost URL | Message names the manifest | `host_permissions` covers `127.0.0.1` and `localhost` only |
 
 Confirm from a shell, which takes the extension out of the question:
 
 ```bash
-curl http://127.0.0.1:8787/healthz
-# {"status":"ok","analyzer":"heuristic","search_provider":"duckduckgo"}
+curl http://127.0.0.1:8787/health
+# {"status":"ok","service":"clickbait-lens","analyzer":"heuristic", ...}
 ```
 
 If that returns JSON from a *different* application, it is the port collision.
-This happened on the first real run: another service owned 8000 and answered
-`/health`, while ours answers `/healthz`.
+This happened on the first real run: another service owned 8000. The response
+now carries `"service": "clickbait-lens"` so the popup can tell the difference
+between our backend and anything else that returns a 200.
 
 ### Playwright cannot find a browser
 

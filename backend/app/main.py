@@ -57,11 +57,22 @@ app.add_middleware(
 app.include_router(router)
 
 
-@app.get("/healthz", tags=["meta"])
-def healthz() -> dict:
+@app.get("/health", tags=["meta"])
+def health() -> dict:
+    """Liveness plus the two settings that most often explain odd behaviour."""
     settings = get_settings()
     return {
         "status": "ok",
+        "service": "clickbait-lens",
         "analyzer": settings.analyzer,
         "search_provider": settings.search_provider,
     }
+
+
+# `/healthz` is the Kubernetes spelling, carried here out of habit rather than
+# need — there is no kubelet and no route-namespace pressure on a local
+# single-user backend. `/health` is the documented name; this alias stays so
+# anything already pointing at the old path keeps working.
+@app.get("/healthz", tags=["meta"], include_in_schema=False)
+def healthz() -> dict:
+    return health()

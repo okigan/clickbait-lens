@@ -25,7 +25,7 @@ export default defineConfig({
         "rm -f e2e.db && uv run uvicorn app.main:app " +
         `--host 127.0.0.1 --port ${API_PORT}`,
       cwd: "../backend",
-      url: `http://127.0.0.1:${API_PORT}/healthz`,
+      url: `http://127.0.0.1:${API_PORT}/health`,
       reuseExistingServer: false,
       stdout: "pipe",
       stderr: "pipe",

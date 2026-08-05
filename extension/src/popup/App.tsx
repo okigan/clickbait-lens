@@ -48,16 +48,28 @@ export function App() {
     setHealth("checking");
     setHealthDetail(null);
     try {
-      const response = await fetch(`${apiBase}/healthz`);
-      if (response.ok) {
-        setHealth("up");
+      const response = await fetch(`${apiBase}/health`);
+      if (!response.ok) {
+        setHealth("down");
+        setHealthDetail(
+          `${apiBase}/health returned ${response.status}. Something is listening on that ` +
+            "port, but it is not the Clickbait Lens backend.",
+        );
         return;
       }
-      setHealth("down");
-      setHealthDetail(
-        `${apiBase}/healthz returned ${response.status}. Something is listening on that ` +
-          "port, but it is not the Clickbait Lens backend.",
-      );
+      // A 200 is not enough: another service on the same port will answer too.
+      // The backend names itself so we can tell the difference.
+      const body = (await response.json().catch(() => null)) as { service?: string } | null;
+      if (body?.service !== "clickbait-lens") {
+        setHealth("down");
+        setHealthDetail(
+          `${apiBase} answered, but it is a different application — not the Clickbait Lens ` +
+            "backend. Start ours on another port with `make serve PORT=9000` and set that " +
+            "URL here.",
+        );
+        return;
+      }
+      setHealth("up");
     } catch (cause) {
       setHealth("down");
       setHealthDetail(diagnose(apiBase, cause));

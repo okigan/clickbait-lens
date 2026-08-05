@@ -23,10 +23,18 @@ def analyze(client, **overrides):
     return response.json()
 
 
-def test_healthz(client):
-    body = client.get("/healthz").json()
+def test_health(client):
+    body = client.get("/health").json()
     assert body["status"] == "ok"
     assert body["analyzer"] == "heuristic"
+    # The backend names itself so a client can tell it apart from whatever else
+    # happens to be listening on the port.
+    assert body["service"] == "clickbait-lens"
+
+
+def test_healthz_alias_still_answers(client):
+    """`/healthz` was the original spelling; anything pointing at it must keep working."""
+    assert client.get("/healthz").json() == client.get("/health").json()
 
 
 def test_analyze_returns_score_signals_claims_and_author(client):
