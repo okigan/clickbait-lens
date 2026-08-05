@@ -23,6 +23,28 @@ make test        # all of it, plus ruff
 the offline `fixture` search provider and a throwaway database, and serves the
 article fixtures on 8902. Nothing in the test suite touches the network.
 
+## Use the entry points
+
+Every routine action has a Make target. Invoke it by name rather than the
+command behind it — `make build`, not `cd extension && npx vite build …`.
+`make help` lists them.
+
+This is a reproducibility rule with teeth. `make extension` once ran only
+`tsc --noEmit`: it never produced `dist/`, so the documented build command was
+broken while every test passed, because the e2e suite built the extension
+through a different command and hand-builds used `npm run build` directly. The
+broken target was never on any path that ran.
+
+Two consequences worth internalising:
+
+- **Verify the documented command by running that command.** An equivalent
+  succeeding proves nothing about the one in the README.
+- **Put entry points on the test path.** `make test` now depends on
+  `test-build`, which wipes `dist/`, runs the real build, and asserts via
+  `extension/scripts/verify-dist.mjs` that every file the manifest references
+  exists. A manifest pointing at a file the build does not emit fails the suite
+  instead of failing silently in Chrome at load time.
+
 ## Working principles
 
 **Complete one path end to end before widening.** The news-article path was
