@@ -40,13 +40,40 @@ Ordering rule: finish one path end to end before widening. See
 - [x] Hedge/attribution signals under-fired because the lede was excluded
 - [x] Author lookup normalized differently from the resolver, so handles missed
 
+### Milestone 4 — record shape (the broken-clock detector)
+- [x] `direction` on claims: does this person ever call anything but one way
+- [x] Repeat-call clustering — twenty videos of "the crash is coming" is one prediction
+- [x] Naive-baseline comparison: would "no, that won't happen" have scored better?
+- [x] Brier skill vs. a base-rate forecaster, withheld when the sample cannot support it
+- [x] Denominator transparency: vague statements and deadline-free predictions reported
+- [x] Period span, so a record inside one market regime says so
+- [x] `broken_clock` flag surfaced as a badge, with a plain-language verdict
+- [x] Corpus extended: 7 crash calls with one blue-moon hit → flagged; careful channel → not
+- [x] 13 unit tests, 2 E2E tests, corpus regression tests
+
+## Decision: web app and extension, web app next
+
+Both, and they are not alternatives — see `GOAL.md` § Surfaces. The extension
+answers "what am I looking at"; the web app answers "what is this person's
+record". The web app comes next because the broken-clock detector needs a back
+catalogue, and an extension only sees the page you are on.
+
 ## Next
 
-### Now — sharpen what exists
-- [ ] **Transcript opt-in.** A toggle that opens YouTube's transcript panel on
-      request, so video bodies are the words spoken rather than the description.
-      Biggest single quality win for the video path; currently most videos are
-      scored on their title.
+### Now — the web app
+- [ ] **Paste-a-link analysis.** `POST /api/v1/ingest {url}` fetches and extracts
+      server-side (httpx + selectolax are already dependencies), then runs the
+      existing pipeline. Removes the "must be browsing it" constraint.
+- [ ] **Channel backfill.** Given a channel URL, ingest the last N videos so a
+      record exists before anyone has watched anything. This is the unlock for
+      broken-clock detection on real channels.
+- [ ] **Server-side transcripts.** Fetch caption tracks during ingestion rather
+      than scraping an open panel. Biggest quality win available.
+- [ ] **Author page.** `/author/{id}`: the record, the claims, the resolutions,
+      the evidence. Shareable — "here is the receipt" is the product.
+- [ ] Extension links out to the author page instead of duplicating it.
+
+### Then — sharpen what exists
 - [ ] **Verification quality pass.** Stance scoring misses partial fulfilment
       ("fell 30% of the predicted 50%"). Add a numeric *degree* comparison, and
       report it as `mostly_false` rather than `false`.
@@ -56,7 +83,25 @@ Ordering rule: finish one path end to end before widening. See
 - [ ] **Batch verification.** Resolve every open claim for one author from the
       author panel, rather than one at a time.
 
-### Next — coverage
+#### Milestone 4 — record shape (the broken-clock detector)
+- [x] `direction` on claims: does this person ever call anything but one way
+- [x] Repeat-call clustering — twenty videos of "the crash is coming" is one prediction
+- [x] Naive-baseline comparison: would "no, that won't happen" have scored better?
+- [x] Brier skill vs. a base-rate forecaster, withheld when the sample cannot support it
+- [x] Denominator transparency: vague statements and deadline-free predictions reported
+- [x] Period span, so a record inside one market regime says so
+- [x] `broken_clock` flag surfaced as a badge, with a plain-language verdict
+- [x] Corpus extended: 7 crash calls with one blue-moon hit → flagged; careful channel → not
+- [x] 13 unit tests, 2 E2E tests, corpus regression tests
+
+## Decision: web app and extension, web app next
+
+Both, and they are not alternatives — see `GOAL.md` § Surfaces. The extension
+answers "what am I looking at"; the web app answers "what is this person's
+record". The web app comes next because the broken-clock detector needs a back
+catalogue, and an extension only sees the page you are on.
+
+## Next — coverage
 - [ ] **Channel page → recent videos.** On a channel page, list the videos we
       have scored with their claims, so the record is browsable in place.
 - [ ] **Deadline watch.** Claims whose target date has passed and are still
@@ -86,6 +131,20 @@ Ordering rule: finish one path end to end before widening. See
 - **Seeded outcomes for real people.** See `GOAL.md` § The line we do not cross.
 - **A truth verdict.** We report what was promised, what was supported, and how
   it resolved. Not whether someone is right in general.
+
+## Open questions from the Cramer critique
+
+The comments on that analysis are a list of ways a track record lies. Two are
+handled (horizon shopping, denominator laundering — see `DESIGN.md` § Ways a
+track record lies), and two are open:
+
+- **External base rates.** `skill_vs_base_rate` derives its reference from the
+  author's own outcomes, which is self-referential. The right comparator is the
+  event's actual frequency ("recessions happen ~1 year in 7"). Needs a base-rate
+  table per claim type, and there is no obvious source.
+- **Reflexivity.** A prediction that moves the thing it predicts is not skill.
+  Not detectable from text alone. At minimum, audience size should be a caveat
+  on any record, not silently absent from it.
 
 ## Open questions
 

@@ -79,6 +79,81 @@ OPINION_CUES: tuple[str, ...] = (
     "should be ashamed",
 )
 
+#: Which way a claim says things move.
+#:
+#: This is deliberately *not* a sentiment list. "Vacancy will exceed 40 percent"
+#: is bad news phrased as a rise, and it belongs in "up". The question being
+#: answered is narrower and more useful: does this forecaster ever call anything
+#: other than one direction? Someone who only ever predicts decline carries no
+#: information, however often the decline eventually arrives.
+DOWN_CUES: tuple[str, ...] = (
+    "crash",
+    "collapse",
+    "fall",
+    "falls",
+    "decline",
+    "declines",
+    "drop",
+    "drops",
+    "plunge",
+    "slump",
+    "sink",
+    "tumble",
+    "recession",
+    "contraction",
+    "downturn",
+    "sell-off",
+    "selloff",
+    "correction",
+    "drawdown",
+    "bear market",
+    "shrink",
+    "shrinks",
+    "fail",
+    "fails",
+    "default",
+    "bankrupt",
+    "compress",
+    "compresses",
+    "weaken",
+    "worsen",
+    "slower",
+    "more slowly",
+    "wiped out",
+    "lose",
+    "loses",
+    "underperform",
+    "devalue",
+)
+
+UP_CUES: tuple[str, ...] = (
+    "rally",
+    "rise",
+    "rises",
+    "surge",
+    "soar",
+    "boom",
+    "double",
+    "triple",
+    "gain",
+    "gains",
+    "climb",
+    "jump",
+    "rebound",
+    "recover",
+    "outperform",
+    "exceed",
+    "exceeds",
+    "surpass",
+    "record high",
+    "bull market",
+    "beat",
+    "beats",
+    "expand",
+    "accelerate",
+    "hold rates above",
+)
+
 _NUMERIC = re.compile(r"\b\d[\d,.]*\s*(?:%|percent|per cent|bn|billion|m|million|trillion|k)?\b")
 _YEAR = re.compile(r"\b(20\d{2}|19\d{2})\b")
 
@@ -119,6 +194,7 @@ class ExtractedClaim:
     kind: ClaimKind
     assertiveness: float
     extraction_confidence: float
+    direction: str = "neutral"
     horizon_text: str | None = None
     target_date: datetime | None = None
     cues: list[str] = field(default_factory=list)
@@ -175,6 +251,22 @@ def parse_horizon(
     return None, None
 
 
+def detect_direction(sentence: str) -> str:
+    """Return ``"down"``, ``"up"`` or ``"neutral"`` for a claim sentence.
+
+    Counts cue hits on each side and takes the winner. A tie is neutral: a claim
+    that says something both rises and falls is not evidence of one-sidedness.
+    """
+    low = f" {sentence.lower()} "
+    down = sum(1 for cue in DOWN_CUES if re.search(rf"\b{re.escape(cue)}\b", low))
+    up = sum(1 for cue in UP_CUES if re.search(rf"\b{re.escape(cue)}\b", low))
+    if down > up:
+        return "down"
+    if up > down:
+        return "up"
+    return "neutral"
+
+
 def _prediction_cues(sentence: str) -> list[str]:
     low = sentence.lower()
     if contains_any(low, PREDICTION_ANTIPATTERNS):
@@ -203,6 +295,7 @@ def classify(sentence: str, reference: date | None = None) -> ExtractedClaim | N
             kind=ClaimKind.prediction,
             assertiveness=assertiveness,
             extraction_confidence=confidence,
+            direction=detect_direction(sentence),
             horizon_text=horizon_text,
             target_date=target_date,
             cues=cues,
@@ -252,6 +345,7 @@ def extract_claims(
                     kind=ClaimKind.headline_promise,
                     assertiveness=clamp(1.0 - hedge_ratio(title)),
                     extraction_confidence=0.7,
+                    direction=detect_direction(title),
                     horizon_text=horizon_text,
                     target_date=target_date,
                     cues=title_cues,

@@ -18,10 +18,11 @@ from .schemas import (
     ArticleBrief,
     AuthorSummary,
     ClaimOut,
+    RecordOut,
     SignalOut,
     TrustOut,
 )
-from .scoring import compute_trust
+from .scoring import compute_trust, profile_record
 
 TRACKING_PARAMS = ("utm_", "fbclid", "gclid", "mc_cid", "mc_eid", "ref", "cmpid")
 
@@ -83,6 +84,11 @@ def trust_for(session: Session, author: Author) -> TrustOut:
     return TrustOut(**report.to_dict())
 
 
+def record_for(session: Session, author: Author) -> RecordOut:
+    claims = session.scalars(select(Claim).where(Claim.author_id == author.id)).all()
+    return RecordOut(**profile_record(list(claims)).to_dict())
+
+
 def author_summary(session: Session, author: Author) -> AuthorSummary:
     return AuthorSummary(
         id=author.id,
@@ -91,6 +97,7 @@ def author_summary(session: Session, author: Author) -> AuthorSummary:
         primary_outlet_domain=author.primary_outlet_domain,
         bio=author.bio,
         trust=trust_for(session, author),
+        record=record_for(session, author),
     )
 
 
@@ -102,6 +109,7 @@ def claim_out(claim: Claim) -> ClaimOut:
         kind=claim.kind,
         assertiveness=round(claim.assertiveness, 3),
         extraction_confidence=round(claim.extraction_confidence, 3),
+        direction=claim.direction,
         horizon_text=claim.horizon_text,
         target_date=claim.target_date,
         resolution=claim.resolution,
@@ -183,6 +191,7 @@ def analyze_page(session: Session, request: AnalyzeRequest) -> AnalyzeResponse:
                     kind=extracted.kind,
                     assertiveness=extracted.assertiveness,
                     extraction_confidence=extracted.extraction_confidence,
+                    direction=extracted.direction,
                     horizon_text=extracted.horizon_text,
                     target_date=extracted.target_date,
                 )
@@ -199,6 +208,7 @@ def analyze_page(session: Session, request: AnalyzeRequest) -> AnalyzeResponse:
                 kind=c.kind,
                 assertiveness=round(c.assertiveness, 3),
                 extraction_confidence=round(c.extraction_confidence, 3),
+                direction=c.direction,
                 horizon_text=c.horizon_text,
                 target_date=c.target_date,
             )

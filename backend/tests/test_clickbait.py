@@ -113,7 +113,7 @@ def test_ordinary_headline_is_not_alarm_bait():
 
 
 def test_possessives_do_not_look_like_missing_terms():
-    """"Europe's" in the headline is "Europe" in the body."""
+    """ "Europe's" in the headline is "Europe" in the body."""
     page = PageContent(
         title="Europe's gas price spike will unwind faster than governments expect",
         body=(

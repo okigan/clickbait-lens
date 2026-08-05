@@ -58,3 +58,25 @@ button:hover { background: #f3f4f7; }
 .bar .track { height: 6px; background: #eef0f4; border-radius: 4px; overflow: hidden; }
 .bar .fill { height: 100%; background: #16181d; }
 .notes { margin: 9px 0 0; padding-left: 16px; font-size: 11px; color: #5a6069; }
+
+.record {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #f7f8fa;
+  border: 1px solid #e6e8ec;
+}
+.record .flag {
+  display: inline-block;
+  margin-bottom: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #a32d1c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.record .verdict-line { margin: 0 0 7px; font-size: 11.5px; font-weight: 600; color: #24272e; }
+.record .notes { margin-top: 7px; }

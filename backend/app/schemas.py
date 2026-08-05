@@ -29,6 +29,7 @@ class ClaimOut(BaseModel):
     kind: ClaimKind
     assertiveness: float
     extraction_confidence: float
+    direction: str = "neutral"
     horizon_text: str | None = None
     target_date: datetime | None = None
     resolution: Resolution = Resolution.unresolved
@@ -54,6 +55,29 @@ class TrustOut(BaseModel):
     breakdown: dict[str, float] = {}
 
 
+class RecordOut(BaseModel):
+    """The shape of an author's record — how the broken-clock case is surfaced."""
+
+    tracked_claims: int
+    resolved: int
+    hits: int
+    batting_average: float | None
+    dominant_direction: str
+    directional_bias: float
+    distinct_calls: int
+    repeat_calls: int
+    falsifiable_share: float
+    vague_statements: int
+    period_start: str | None
+    period_end: str | None
+    period_months: float | None
+    skill_vs_base_rate: float | None
+    naive_baseline_better: bool
+    broken_clock: bool
+    verdict: str
+    notes: list[str] = []
+
+
 class AuthorSummary(BaseModel):
     id: int
     canonical_key: str
@@ -61,6 +85,7 @@ class AuthorSummary(BaseModel):
     primary_outlet_domain: str | None = None
     bio: str | None = None
     trust: TrustOut
+    record: RecordOut
 
 
 class AuthorDetail(AuthorSummary):

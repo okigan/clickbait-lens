@@ -26,6 +26,7 @@ For any article or video, it answers three questions:
 | Does the body support the headline? | A clickbait score plus the specific sentences that undercut the title, highlighted in the page. |
 | What falsifiable claims are being made here? | Extracted claims, each with the deadline it can be judged against. |
 | Has this person been right before? | A trust index for the author or channel, built from how their past predictions actually resolved. |
+| Is this a broken clock? | A record profile: hit rate, whether they ever call more than one direction, how much is the same call restated, and whether "no, that won't happen" would have beaten them. |
 
 ## Success criteria
 
@@ -44,8 +45,28 @@ The prototype is working when all of these are true:
 5. **The same person is one record** whether they wrote in one outlet, another
    outlet, or posted a video.
 
-Criteria 2 and 3 are the reason the project exists. A score that cannot separate
+6. **A perma-bear with one lucky hit is identifiable at a glance.** Someone who
+   calls a crash every quarter, is wrong nearly every time, and gets remembered
+   for the one that landed carries a visible flag — not a mid-range score.
+
+Criteria 2, 3 and 6 are the reason the project exists. A score that cannot separate
 a perma-bear from a careful analyst is not measuring anything.
+
+## Surfaces
+
+**Both a web app and an extension, web app first.** They are not alternatives:
+
+- The **extension** answers "what am I looking at right now". It is built.
+- The **web app** answers "what is this person's record". Paste an article or a
+  channel URL and get the analysis and the ledger.
+
+The web app is prioritised because the broken-clock question cannot be answered
+without it. Characterising a record needs the back catalogue, and an extension
+only ever sees the page you happen to be on — visiting a channel one video at a
+time will never assemble seventeen crash calls. Server-side fetching also gets
+full transcripts, which is the current ceiling on video analysis quality.
+
+Same API, same record, two front doors.
 
 ## Non-goals
 

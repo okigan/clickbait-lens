@@ -88,7 +88,5 @@ def test_channel_and_person_share_one_namespace(session):
 
     (writer,) = resolve_authors(session, "By Aswath Damodaran", "ledger-times.test")
     session.commit()
-    (channel,) = resolve_authors(
-        session, "Aswath Damodaran", "youtube.com", kind="channel"
-    )
+    (channel,) = resolve_authors(session, "Aswath Damodaran", "youtube.com", kind="channel")
     assert channel.id == writer.id

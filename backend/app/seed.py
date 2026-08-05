@@ -67,13 +67,9 @@ def _ensure_outlets(session: Session, corpus: dict) -> None:
 def _apply_author_metadata(session: Session, corpus: dict) -> None:
     """Attach bios and aliases once the documents have created the authors."""
     for spec in corpus.get("authors", []):
-        author = session.scalar(
-            select(Author).where(Author.canonical_key == spec["canonical_key"])
-        )
+        author = session.scalar(select(Author).where(Author.canonical_key == spec["canonical_key"]))
         if author is None:
-            log.warning(
-                "corpus author %s was never created by a document", spec["canonical_key"]
-            )
+            log.warning("corpus author %s was never created by a document", spec["canonical_key"])
             continue
         author.bio = spec.get("bio")
         for alias in spec.get("aliases", []):

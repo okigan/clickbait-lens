@@ -160,6 +160,11 @@ class Claim(Base):
     assertiveness: Mapped[float] = mapped_column(Float, default=0.5)
     #: Extractor's confidence that this really is a claim of the stated kind.
     extraction_confidence: Mapped[float] = mapped_column(Float, default=0.5)
+    #: Which way the claim says things move: "down", "up" or "neutral". This is
+    #: not sentiment. A forecaster who only ever calls one direction carries no
+    #: information regardless of how often they happen to be right, and this
+    #: column is how that becomes visible.
+    direction: Mapped[str] = mapped_column(String(16), default="neutral")
     horizon_text: Mapped[str | None] = mapped_column(String(255), nullable=True)
     target_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

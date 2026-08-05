@@ -34,6 +34,7 @@ export interface Claim {
   kind: ClaimKind;
   assertiveness: number;
   extraction_confidence: number;
+  direction: string;
   horizon_text: string | null;
   target_date: string | null;
   resolution: Resolution;
@@ -59,6 +60,28 @@ export interface Trust {
   breakdown: Record<string, number>;
 }
 
+/** The shape of a record — how the broken-clock case is surfaced. */
+export interface RecordProfile {
+  tracked_claims: number;
+  resolved: number;
+  hits: number;
+  batting_average: number | null;
+  dominant_direction: string;
+  directional_bias: number;
+  distinct_calls: number;
+  repeat_calls: number;
+  falsifiable_share: number;
+  vague_statements: number;
+  period_start: string | null;
+  period_end: string | null;
+  period_months: number | null;
+  skill_vs_base_rate: number | null;
+  naive_baseline_better: boolean;
+  broken_clock: boolean;
+  verdict: string;
+  notes: string[];
+}
+
 export interface Author {
   id: number;
   canonical_key: string;
@@ -66,6 +89,7 @@ export interface Author {
   primary_outlet_domain: string | null;
   bio: string | null;
   trust: Trust;
+  record: RecordProfile;
 }
 
 export interface ArticleBrief {

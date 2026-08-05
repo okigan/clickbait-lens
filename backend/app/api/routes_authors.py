@@ -9,7 +9,7 @@ from ..identity import normalize_name, parse_channel
 from ..identity.resolver import add_alias
 from ..models import Article, Author, AuthorAlias, Claim
 from ..schemas import AliasRequest, AuthorDetail, AuthorSummary
-from ..services import article_brief, author_summary, claim_out, trust_for
+from ..services import article_brief, author_summary, claim_out, record_for, trust_for
 
 router = APIRouter(prefix="/authors", tags=["authors"])
 
@@ -64,9 +64,7 @@ def _lookup(session: Session, name: str, outlet: str | None, limit: int) -> list
         select(Author)
         .join(AuthorAlias)
         .where(
-            AuthorAlias.normalized_name.in_(
-                list(forms) + [form.replace(" ", "") for form in forms]
-            )
+            AuthorAlias.normalized_name.in_(list(forms) + [form.replace(" ", "") for form in forms])
         )
     ).all()
     if by_alias:
@@ -113,6 +111,7 @@ def get_author(author_id: int, session: Session = Depends(get_session)) -> Autho
         primary_outlet_domain=author.primary_outlet_domain,
         bio=author.bio,
         trust=trust_for(session, author),
+        record=record_for(session, author),
         aliases=[a.normalized_name for a in author.aliases],
         recent_claims=[claim_out(c) for c in claims],
         recent_articles=[article_brief(a) for a in articles],

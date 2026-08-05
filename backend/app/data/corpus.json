@@ -12,24 +12,47 @@
     "they must never be attached to a real, identifiable person or channel."
   ],
   "outlets": [
-    { "domain": "economist.test", "name": "The Economist Review" },
-    { "domain": "ledger-times.test", "name": "Ledger Times" },
-    { "domain": "example-news.test", "name": "Example News" },
-    { "domain": "youtube.com", "name": "YouTube" }
+    {
+      "domain": "economist.test",
+      "name": "The Economist Review"
+    },
+    {
+      "domain": "ledger-times.test",
+      "name": "Ledger Times"
+    },
+    {
+      "domain": "example-news.test",
+      "name": "Example News"
+    },
+    {
+      "domain": "youtube.com",
+      "name": "YouTube"
+    }
   ],
   "authors": [
     {
       "canonical_key": "helena-marsh",
       "bio": "Economics correspondent. Energy markets and monetary policy.",
       "aliases": [
-        { "name": "h marsh", "outlet_domain": "economist.test" },
-        { "name": "helena b marsh", "outlet_domain": null }
+        {
+          "name": "h marsh",
+          "outlet_domain": "economist.test"
+        },
+        {
+          "name": "helena b marsh",
+          "outlet_domain": null
+        }
       ]
     },
     {
       "canonical_key": "dane-corliss",
       "bio": "Technology columnist. Writes about the future of work.",
-      "aliases": [{ "name": "d corliss", "outlet_domain": "example-news.test" }]
+      "aliases": [
+        {
+          "name": "d corliss",
+          "outlet_domain": "example-news.test"
+        }
+      ]
     },
     {
       "canonical_key": "priya-raman",
@@ -39,17 +62,32 @@
     {
       "canonical_key": "crash-call-capital",
       "bio": "FICTIONAL demo channel. Perma-bear: calls a crash every quarter.",
-      "aliases": [{ "name": "crashcallcapital", "outlet_domain": "youtube.com" }]
+      "aliases": [
+        {
+          "name": "crashcallcapital",
+          "outlet_domain": "youtube.com"
+        }
+      ]
     },
     {
       "canonical_key": "ledger-and-moat",
       "bio": "FICTIONAL demo channel. Valuation walk-throughs, hedges explicitly.",
-      "aliases": [{ "name": "ledgerandmoat", "outlet_domain": "youtube.com" }]
+      "aliases": [
+        {
+          "name": "ledgerandmoat",
+          "outlet_domain": "youtube.com"
+        }
+      ]
     },
     {
       "canonical_key": "momentum-max",
       "bio": "FICTIONAL demo channel. Momentum trading, mixed record.",
-      "aliases": [{ "name": "momentummax", "outlet_domain": "youtube.com" }]
+      "aliases": [
+        {
+          "name": "momentummax",
+          "outlet_domain": "youtube.com"
+        }
+      ]
     }
   ],
   "documents": [
@@ -323,6 +361,147 @@
           "match": "sector will double",
           "resolution": "false",
           "notes": "The sector gained roughly 34 percent, well short of doubling."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-ccc-004",
+      "title": "The everything bubble is popping - 60% downside from here",
+      "byline": "Crash Call Capital",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2021-11-15T14:00:00Z",
+      "characteristic": "the blue-moon hit: a broken clock is right twice a day",
+      "body": [
+        "Everything is expensive at the same time, which has never been true before and cannot stay true for long. Bonds, equities, housing, credit, all of it priced off the same rate assumption.",
+        "The market will fall by more than 20 percent before the end of 2022. This is the one everybody is going to remember me for.",
+        "The Federal Reserve has no room left. They cannot cut into an inflation print like this and they cannot hold rates here without breaking something in credit.",
+        "I have said this before and I will keep saying it until it happens. Position accordingly."
+      ],
+      "resolutions": [
+        {
+          "match": "fall by more than 20 percent",
+          "resolution": "true",
+          "notes": "2022 was a bear market; the index fell roughly 25 percent peak to trough."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-ccc-005",
+      "title": "Why the recession starts THIS quarter",
+      "byline": "Crash Call Capital",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2022-08-03T14:00:00Z",
+      "characteristic": "restatement of the same call, wrong again",
+      "body": [
+        "The yield curve has been inverted for four months and it has never been wrong. Not once, not in sixty years of data.",
+        "The economy will enter recession before the end of 2023, and the labour market will crack first.",
+        "Every leading indicator I track has rolled over. Manufacturing new orders, temporary help, housing starts, all of them.",
+        "I know I said something similar in March. I was early. Early is not wrong."
+      ],
+      "resolutions": [
+        {
+          "match": "enter recession before the end of 2023",
+          "resolution": "false",
+          "notes": "No recession was declared; growth accelerated through 2023."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-ccc-006",
+      "title": "This is 1929 all over again (I am not exaggerating)",
+      "byline": "Crash Call Capital",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2024-06-11T14:00:00Z",
+      "characteristic": "same crash call, third restatement",
+      "body": [
+        "The parallels are exact and nobody in financial media will say it out loud because their advertisers will not allow it.",
+        "The market will fall by at least 30 percent by the end of 2025. I am putting a number and a date on it so you can hold me to it.",
+        "Margin debt, retail participation, index concentration. Every one of these is at a level that has only ever preceded a decline.",
+        "The people telling you to stay invested get paid whether you are right or wrong."
+      ],
+      "resolutions": [
+        {
+          "match": "fall by at least 30 percent",
+          "resolution": "false",
+          "notes": "No decline of that magnitude occurred by the stated deadline."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-ccc-007",
+      "title": "The dollar will collapse before the end of the year",
+      "byline": "Crash Call Capital",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2023-09-19T14:00:00Z",
+      "characteristic": "different asset, same one-directional call",
+      "body": [
+        "De-dollarisation is not a theory any more, it is a schedule, and the schedule is faster than anyone at a central bank will admit publicly.",
+        "The dollar index will fall below 90 before the end of 2024 as reserve managers rotate out.",
+        "Every settlement agreement signed outside the dollar system this year has been larger than the last, and the trend line is not linear.",
+        "I hold no dollars beyond what I need for expenses. Link to the full thesis below."
+      ],
+      "resolutions": [
+        {
+          "match": "dollar index will fall below 90",
+          "resolution": "false",
+          "notes": "The dollar index stayed well above 100 through 2024."
+        }
+      ]
+    },
+    {
+      "url": "https://economist.test/finance/2024/04/18/the-long-tail-of-the-energy-shock",
+      "title": "The long tail of the energy shock",
+      "byline": "By Helena Marsh",
+      "outlet_name": "The Economist Review",
+      "published_at": "2024-04-18T09:00:00Z",
+      "characteristic": "calls in both directions, both resolve well",
+      "body": [
+        "The gas price has normalised and the industrial demand has not come back, which are two facts most commentary still treats as one.",
+        "European industrial gas demand will remain more than 15 percent below its 2021 level through 2025, because the plants that closed were the ones with the thinnest margins and they are not reopening.",
+        "Liquefied natural gas import capacity in north-west Europe will exceed 200 billion cubic metres a year by 2026 as the terminals commissioned in the panic come online.",
+        "Neither of those is a forecast about the price. The price is the one thing in this market nobody should claim to know."
+      ],
+      "resolutions": [
+        {
+          "match": "remain more than 15 percent below",
+          "resolution": "mostly_true",
+          "notes": "Industrial demand stayed roughly 15-20 percent below the 2021 baseline."
+        },
+        {
+          "match": "exceed 200 billion cubic metres",
+          "resolution": "true",
+          "notes": "Commissioned terminal capacity passed the threshold in 2026."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-lam-003",
+      "title": "Three things I got wrong last year",
+      "byline": "Ledger And Moat",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2024-12-03T14:00:00Z",
+      "characteristic": "publishes its own misses; calls both directions",
+      "body": [
+        "I want to go through the calls I made last year that did not work, because a channel that only reviews its wins is not doing analysis, it is doing marketing.",
+        "The first one I still hold: margins in this segment will expand over the next two years as the mix shifts, and I think I was early rather than wrong.",
+        "The second one I am reversing outright. Free cash flow will decline through next year before it recovers, which is the opposite of what I told you in March.",
+        "If you want the spreadsheet with both models and the revisions marked in red, it is linked below."
+      ],
+      "resolutions": [
+        {
+          "match": "margins in this segment will expand",
+          "resolution": "mostly_true",
+          "notes": "Margins expanded over the following two years, at the low end of the guided range."
+        },
+        {
+          "match": "Free cash flow will decline",
+          "resolution": "true",
+          "notes": "Free cash flow declined through the following year and recovered after."
         }
       ]
     }

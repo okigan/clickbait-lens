@@ -76,7 +76,7 @@ def test_youtube_channels_resolve_as_authors(seeded, session):
     channel = author_by_key(session, "crash-call-capital")
     assert channel.display_name == "Crash Call Capital"
     assert channel.primary_outlet_domain == "youtube.com"
-    assert len(channel.articles) == 3
+    assert len(channel.articles) == 7
 
 
 def test_video_urls_are_canonicalized(seeded, session):
@@ -88,9 +88,7 @@ def test_video_urls_are_canonicalized(seeded, session):
 def test_unresolved_claims_stay_unresolved(seeded, session):
     """The open-ended article must leave its prediction unresolved."""
     open_claims = session.scalars(
-        select(Claim)
-        .join(Article)
-        .where(Article.url.contains("housing-market-is-collapsing"))
+        select(Claim).join(Article).where(Article.url.contains("housing-market-is-collapsing"))
     ).all()
     assert open_claims
     assert all(c.resolution is Resolution.unresolved for c in open_claims)
@@ -111,12 +109,44 @@ def test_corpus_carries_no_real_identities():
     """
     corpus = load_corpus()
     outlets = {o["domain"] for o in corpus["outlets"]}
-    assert all(
-        domain.endswith(".test") or domain == "youtube.com" for domain in outlets
-    ), "corpus outlets must use reserved .test domains"
+    assert all(domain.endswith(".test") or domain == "youtube.com" for domain in outlets), (
+        "corpus outlets must use reserved .test domains"
+    )
 
     for author in corpus["authors"]:
         if author["canonical_key"] in {"crash-call-capital", "ledger-and-moat", "momentum-max"}:
             assert "FICTIONAL" in (author.get("bio") or ""), (
                 f"{author['canonical_key']} carries seeded outcomes and must be marked fictional"
             )
+
+
+def test_the_perma_bear_channel_is_flagged_as_a_broken_clock(seeded, session):
+    """The case the project exists for, end to end through the real pipeline."""
+    from app.services import record_for
+
+    record = record_for(session, author_by_key(session, "crash-call-capital"))
+    assert record.broken_clock
+    assert record.hits == 1, "the blue-moon hit should be there — and not rescue the record"
+    assert record.resolved >= 6
+    assert record.dominant_direction == "down"
+    assert record.naive_baseline_better
+
+
+def test_the_accurate_and_careful_authors_are_not_flagged(seeded, session):
+    from app.services import record_for
+
+    for key in ("helena-marsh", "ledger-and-moat"):
+        record = record_for(session, author_by_key(session, key))
+        assert not record.broken_clock, f"{key} was wrongly flagged"
+
+
+def test_claim_directions_are_detected_across_the_corpus(seeded, session):
+    from sqlalchemy import select
+
+    from app.models import Claim, ClaimKind
+
+    predictions = session.scalars(select(Claim).where(Claim.kind == ClaimKind.prediction)).all()
+    directional = [c for c in predictions if c.direction in ("down", "up")]
+    assert len(directional) >= len(predictions) * 0.5, (
+        "direction detection should classify at least half the corpus predictions"
+    )

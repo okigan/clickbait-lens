@@ -175,6 +175,54 @@ The components are always returned alongside the composite. A single number is
 what people act on, and a single number from three claims should not look like a
 single number from three hundred.
 
+## Record shape — the broken-clock problem
+
+The trust index answers *how did their calls turn out*. That is not enough on
+its own. Someone who predicts a crash every quarter will eventually be right —
+crashes do arrive — and that one hit is the clip that circulates. A single
+accuracy number computed over resolved claims can still read as "mediocre", and
+the hit reads as foresight.
+
+`scoring/record.py` measures the *shape* of a record instead:
+
+| Metric | Question it answers |
+| --- | --- |
+| `batting_average` | Of the calls that resolved, how many landed? |
+| `directional_bias` | Does this person ever call anything but one direction? |
+| `repeat_calls` / `distinct_calls` | How much of the record is one call restated? |
+| `naive_baseline_better` | Would answering "no, that won't happen" every time have scored better? |
+| `skill_vs_base_rate` | Brier skill against a base-rate forecaster |
+| `falsifiable_share` | How many predictions carry a deadline at all? |
+| `vague_statements` | How many statements were too vague to score? |
+| `period_months` | Over how long a stretch — i.e. how many market regimes? |
+
+`broken_clock` fires when those line up: one-directional, poor batting average,
+and either beaten by the naive baseline or padded with restatements.
+
+**Being one-directional is not itself the offence.** A forecaster who calls
+decline 75% of the time and is right 4 times out of 4 is flagged as one-sided
+and explicitly *not* flagged as a broken clock. Poor accuracy is the necessary
+condition; one-sidedness explains why the accuracy matters.
+
+### Ways a track record lies
+
+Drawn from the critiques of a widely-shared analysis of Jim Cramer's 2021 picks.
+The analysis concluded he was worth following; the comments dismantled it, and
+each objection maps onto a decision here.
+
+| Failure mode | Seen in that analysis | What this project does |
+| --- | --- | --- |
+| **Measurement point chosen after the fact** | Entry was the close *before* the show aired — untradeable. Commenters showed next-day open "entirely randomizes the results" | Claims are anchored to their publication time; resolution is judged at the stated deadline |
+| **Horizon shopping** | Same picks: +555% at one day, −223% at one month, +446% "till date" | The horizon comes from the claim's own text (`by 2030`, `within five years`). "Till date" is never a horizon |
+| **Wrong benchmark** | "Benchmark being 50% since anyone can pick a random stock" — but stocks rise on ~54% of days, and the real comparator is the index | `skill_vs_base_rate` compares against a base-rate forecaster, and is withheld entirely when the sample cannot support it |
+| **Regime flattery** | Four months of a bull market: "easy to make a winning call when everything just goes up" | `period_months` reports the span, with a note when a record sits inside one period |
+| **Denominator laundering** | Vague picks ("I like it") were excluded, which sets what counts | `vague_statements` is reported alongside the score, so a record built only from crisp calls declares it |
+| **Summing ratios** | "How does one lose 200% and still be up 400%?" | Every aggregate here is a mean over claims; nothing sums percentages |
+| **Reflexivity** | "Cramer's recommendations are moving the stock price, not that the stock is good" | Not detectable from text. Documented as a limit — a prediction that causes its own outcome is not skill |
+
+The through-line: **the denominator and the measurement point are the argument**.
+Both are reported, never silently chosen.
+
 ## Extension
 
 The content script decides what it is looking at, once:

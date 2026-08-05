@@ -46,6 +46,15 @@ comparison (*"will exceed 40%"* vs *"reached 20.4%"*) — then aggregated into a
 suggested verdict with a confidence, weighted by source and discounted when
 sources disagree. Every verdict is a suggestion you can accept or overrule.
 
+**Broken-clock detection.** The reason the project exists. A perma-bear who
+calls a crash every quarter will eventually be right, and that one hit is the
+clip that circulates. The record profile reports hit rate, whether they ever
+call more than one direction, how much of the record is the same call restated,
+and whether flatly answering *"no, that won't happen"* would have scored better.
+When those line up, the record is flagged. Being one-directional is not itself
+the offence — a channel that calls decline 75% of the time and is right 4 of 4
+is flagged as one-sided and explicitly not as a broken clock.
+
 **Trust index.** Per author, 0-100 from three components: prediction accuracy (a
 Brier score over resolved claims, shrunk toward neutral when the sample is
 thin), calibration (does confidence track outcomes?), and headline integrity
@@ -102,6 +111,15 @@ in CI depends on the live web.
 **Suggestions, not verdicts.** Automated resolution is always reviewable: the
 query, the evidence, the per-result stance and the reason for it are all
 returned, along with a link to run the same search yourself.
+
+## Surfaces
+
+**Both a web app and an extension — web app next.** The extension answers *what
+am I looking at right now* and is built. The web app answers *what is this
+person's record*: paste an article or channel URL, get the analysis and the
+ledger. It is prioritised because characterising a record needs the back
+catalogue, and an extension only ever sees the page you happen to be on. Same
+API, same record, two front doors. See `docs/GOAL.md` § Surfaces.
 
 ## Known limits
 

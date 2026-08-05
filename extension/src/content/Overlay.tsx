@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { setResolution, verifyClaim } from "../shared/api";
-import type { Analysis, Author, Claim, Resolution, Signal, Verification } from "../shared/types";
+import type {
+  Analysis,
+  Author,
+  Claim,
+  RecordProfile,
+  Resolution,
+  Signal,
+  Verification,
+} from "../shared/types";
 import { focusHighlight } from "./highlight";
 
 const RESOLUTION_LABEL: Record<Resolution, string> = {
@@ -248,6 +256,65 @@ function ClaimCard({ claim, onChanged }: { claim: Claim; onChanged: () => void }
   );
 }
 
+/**
+ * The shape of the record, not just its average.
+ *
+ * This block answers "is this a broken clock?" — someone who calls a crash
+ * every quarter, is wrong nearly every time, and gets remembered for the one
+ * call that landed. A single accuracy number hides that. A hit rate sitting
+ * next to a directional bias does not.
+ */
+function RecordPanel({ record }: { record: RecordProfile }) {
+  if (record.tracked_claims === 0) return null;
+
+  const rate = record.batting_average;
+  return (
+    <div className="record" data-testid="cbl-record">
+      {record.broken_clock && (
+        <div className="flag" data-testid="cbl-broken-clock">
+          Broken clock
+        </div>
+      )}
+      <p className="verdict-line">{record.verdict}</p>
+      <div className="chips">
+        {rate !== null && (
+          <span
+            className={`chip ${rate <= 0.35 ? "false" : rate >= 0.7 ? "true" : "mixed"}`}
+            data-testid="cbl-batting-average"
+          >
+            {Math.round(rate * 100)}% hit rate
+          </span>
+        )}
+        {record.dominant_direction !== "mixed" && (
+          <span className="chip" data-testid="cbl-direction">
+            calls {record.dominant_direction} {Math.round(record.directional_bias * 100)}%
+          </span>
+        )}
+        {record.repeat_calls > 0 && (
+          <span className="chip">
+            {record.distinct_calls} distinct of {record.tracked_claims}
+          </span>
+        )}
+        {record.period_months !== null && record.period_months > 0 && (
+          <span className="chip" data-testid="cbl-period">
+            over {Math.round(record.period_months)} months
+          </span>
+        )}
+        {record.vague_statements > 0 && (
+          <span className="chip">{record.vague_statements} too vague to score</span>
+        )}
+      </div>
+      {record.notes.length > 0 && (
+        <ul className="notes">
+          {record.notes.map((note, index) => (
+            <li key={index}>{note}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function AuthorCard({ author }: { author: Author }) {
   const { trust } = author;
   return (
@@ -268,6 +335,7 @@ export function AuthorCard({ author }: { author: Author }) {
           </span>
         </div>
       </div>
+      <RecordPanel record={author.record} />
       <div className="bars">
         {Object.entries(trust.breakdown).map(([label, value]) => (
           <div className="bar" key={label}>

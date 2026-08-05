@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { API_BASE, expect, test } from "./fixtures";
 
 /**
  * The finance-YouTube case: a channel whose whole format is calling a crash,
@@ -103,6 +103,7 @@ test.describe("YouTube", () => {
       .filter({ hasText: "grow free cash flow more slowly" })
       .first();
     await expect(claim).toBeVisible();
+    const claimId = await claim.getAttribute("data-claim-id");
     await claim.getByTestId("cbl-mark-false").click();
     await expect(claim.getByTestId("cbl-claim-resolution")).toContainText("did not happen");
 
@@ -111,5 +112,43 @@ test.describe("YouTube", () => {
     await expect
       .poll(async () => Number(await page.getByTestId("cbl-trust-index").first().innerText()))
       .toBeLessThan(before);
+
+    // The backend record is shared across this suite by design, so put the claim
+    // back — otherwise this test silently changes what later ones observe.
+    await page.request.post(`${API_BASE}/api/v1/claims/${claimId}/resolution`, {
+      data: { resolution: "unresolved" },
+    });
+  });
+});
+
+test.describe("Track record shape", () => {
+  test("a perma-bear with one lucky hit is flagged as a broken clock", async ({ context }) => {
+    const page = await context.newPage();
+    await page.goto("/youtube-watch.html");
+    await page.getByTestId("cbl-badge").click();
+    await page.getByTestId("cbl-tab-authors").click();
+
+    const record = page.getByTestId("cbl-record").first();
+    await expect(page.getByTestId("cbl-broken-clock").first()).toBeVisible();
+    await expect(record).toContainText("Broken clock");
+
+    // The single hit must be visible without rescuing the record.
+    await expect(record).toContainText(/only 1 of \d+ resolved true/);
+    await expect(page.getByTestId("cbl-batting-average").first()).toContainText("14% hit rate");
+    await expect(page.getByTestId("cbl-direction").first()).toContainText("calls down 100%");
+    await expect(record).toContainText(/would have been more accurate/);
+  });
+
+  test("a channel whose calls land is not flagged, even when one-directional", async ({
+    context,
+  }) => {
+    const page = await context.newPage();
+    await page.goto("/youtube-watch-careful.html");
+    await page.getByTestId("cbl-badge").click();
+    await page.getByTestId("cbl-tab-authors").click();
+
+    await expect(page.getByTestId("cbl-record").first()).toBeVisible();
+    await expect(page.getByTestId("cbl-broken-clock")).toHaveCount(0);
+    await expect(page.getByTestId("cbl-batting-average").first()).toContainText("100% hit rate");
   });
 });
