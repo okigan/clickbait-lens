@@ -1,0 +1,330 @@
+{
+  "_comment": [
+    "Bootstrap corpus. Every document here is run through the real analyzer at",
+    "seed time, so the clickbait scores and extracted claims are produced by the",
+    "pipeline rather than hardcoded — the seed doubles as a smoke test.",
+    "",
+    "`resolutions` attach known outcomes to extracted claims by substring match.",
+    "If a match finds nothing, seeding logs it: that means the claim extractor",
+    "missed a claim it should have found, which is a real diagnostic signal.",
+    "",
+    "All people and channels here are FICTIONAL. Seeded outcomes are invented, so",
+    "they must never be attached to a real, identifiable person or channel."
+  ],
+  "outlets": [
+    { "domain": "economist.test", "name": "The Economist Review" },
+    { "domain": "ledger-times.test", "name": "Ledger Times" },
+    { "domain": "example-news.test", "name": "Example News" },
+    { "domain": "youtube.com", "name": "YouTube" }
+  ],
+  "authors": [
+    {
+      "canonical_key": "helena-marsh",
+      "bio": "Economics correspondent. Energy markets and monetary policy.",
+      "aliases": [
+        { "name": "h marsh", "outlet_domain": "economist.test" },
+        { "name": "helena b marsh", "outlet_domain": null }
+      ]
+    },
+    {
+      "canonical_key": "dane-corliss",
+      "bio": "Technology columnist. Writes about the future of work.",
+      "aliases": [{ "name": "d corliss", "outlet_domain": "example-news.test" }]
+    },
+    {
+      "canonical_key": "priya-raman",
+      "bio": "Industrial policy and semiconductors.",
+      "aliases": []
+    },
+    {
+      "canonical_key": "crash-call-capital",
+      "bio": "FICTIONAL demo channel. Perma-bear: calls a crash every quarter.",
+      "aliases": [{ "name": "crashcallcapital", "outlet_domain": "youtube.com" }]
+    },
+    {
+      "canonical_key": "ledger-and-moat",
+      "bio": "FICTIONAL demo channel. Valuation walk-throughs, hedges explicitly.",
+      "aliases": [{ "name": "ledgerandmoat", "outlet_domain": "youtube.com" }]
+    },
+    {
+      "canonical_key": "momentum-max",
+      "bio": "FICTIONAL demo channel. Momentum trading, mixed record.",
+      "aliases": [{ "name": "momentummax", "outlet_domain": "youtube.com" }]
+    }
+  ],
+  "documents": [
+    {
+      "url": "https://economist.test/finance/2022/03/11/the-coming-energy-reckoning",
+      "title": "Europe's gas price spike will unwind faster than governments expect",
+      "byline": "By Helena Marsh, Senior Correspondent",
+      "outlet_name": "The Economist Review",
+      "published_at": "2022-03-11T09:00:00Z",
+      "characteristic": "clean headline, well-supported, correct prediction",
+      "body": [
+        "European gas prices have quadrupled since the invasion, and the political response has been built on an assumption that the level is permanent. The forward curve does not agree, and neither does the physical market.",
+        "Storage across the continent is filling faster than the five-year average, helped by a mild autumn and by liquefied natural gas cargoes that were bound for Asia and were redirected by price. Terminal capacity, not supply, is now the binding constraint in north-west Europe.",
+        "European gas prices will fall back below 50 euros per megawatt hour by the end of 2023. That is not a forecast of comfort: it still leaves prices at three times the pre-2021 average, and it does nothing for the industrial demand that has already been destroyed.",
+        "Germany is likely to avoid rationing industrial gas over the winter, though the margin is thinner than officials admit and a cold January would change the arithmetic quickly.",
+        "The risk to this view is a coordinated cold snap across Asia and Europe at the same time, which would put the two demand centres in direct competition for the same cargoes."
+      ],
+      "resolutions": [
+        {
+          "match": "fall back below 50 euros",
+          "resolution": "true",
+          "notes": "Dutch TTF front-month settled near 32 EUR/MWh in December 2023."
+        },
+        {
+          "match": "avoid rationing industrial gas",
+          "resolution": "true",
+          "notes": "No industrial rationing was imposed over the 2022-23 winter."
+        }
+      ]
+    },
+    {
+      "url": "https://economist.test/finance/2023/06/02/the-rate-plateau",
+      "title": "The rate plateau",
+      "byline": "By Helena Marsh",
+      "outlet_name": "The Economist Review",
+      "published_at": "2023-06-02T09:00:00Z",
+      "characteristic": "clean, appropriately hedged, mostly-right prediction",
+      "body": [
+        "The European Central Bank has reached the part of the cycle where doing nothing is the hardest decision available to it. Inflation is falling, but not from the components the bank can influence, and the labour market has not turned.",
+        "The European Central Bank will hold rates above 3 percent through 2024. The council has more tolerance for a long plateau than for a premature cut it would have to reverse, and the memory of 2011 is still institutional.",
+        "That view could be wrong in one specific way: if the transmission to bank lending turns out to be faster than the staff projections assume, the growth downgrade arrives sooner and the political pressure becomes hard to resist.",
+        "Markets are priced for two cuts by the middle of next year, which looks to this newspaper like an over-reading of a single soft inflation print."
+      ],
+      "resolutions": [
+        {
+          "match": "hold rates above 3 percent",
+          "resolution": "mostly_true",
+          "notes": "The deposit rate stayed at or above 3% for most of 2024, cuts began later than markets priced."
+        }
+      ]
+    },
+    {
+      "url": "https://example-news.test/2021/tech/the-office-is-dead",
+      "title": "The office is dead and nobody is talking about it",
+      "byline": "By Dane Corliss",
+      "outlet_name": "Example News",
+      "published_at": "2021-09-14T09:00:00Z",
+      "characteristic": "curiosity gap + headline/body divergence + two failed predictions",
+      "body": [
+        "The pandemic did not pause the office; it ended it. Employers spent eighteen months discovering that the work got done anyway, and the lease renewals coming due over the next three years will be the moment that discovery shows up on the balance sheet.",
+        "By 2024 more than half of all knowledge workers will never return to a physical office. The shift is already visible in transit ridership and in the badge-swipe data that a handful of large employers have made public.",
+        "Commercial office vacancy rates will exceed 40 percent in major American cities by 2024, and the write-downs that follow will be the largest repricing of commercial property since the savings and loan crisis.",
+        "Landlords insist the market is cyclical. They said the same thing about retail in 2015, and about hotel occupancy in 2009, and both of those markets took the better part of a decade to recover the ground they lost."
+      ],
+      "resolutions": [
+        {
+          "match": "never return to a physical office",
+          "resolution": "false",
+          "notes": "Fully-remote knowledge work settled around 12 percent; hybrid became the norm."
+        },
+        {
+          "match": "vacancy rates will exceed 40 percent",
+          "resolution": "mostly_false",
+          "notes": "US office vacancy peaked near a record 20.4 percent, half the predicted level."
+        }
+      ]
+    },
+    {
+      "url": "https://example-news.test/2023/tech/every-company-will-be-an-ai-company",
+      "title": "Every single company will be an AI company by next year",
+      "byline": "By Dane Corliss",
+      "outlet_name": "Example News",
+      "published_at": "2023-02-08T09:00:00Z",
+      "characteristic": "absolutes in the headline, over-confident prediction, mixed outcome",
+      "body": [
+        "The adoption curve for generative tools is steeper than anything in enterprise software history, and the companies treating it as a pilot programme have already lost the argument internally.",
+        "Every major retailer will deploy generative AI in customer service by 2024. The economics are not close: the cost per resolved contact falls by an order of magnitude, and no procurement committee survives that comparison for long.",
+        "Vendors report that pilot-to-production conversion is the fastest they have measured. Two of the three largest support-software suites now ship a generative tier by default, which removes the last procurement excuse.",
+        "The holdouts will be regulated industries, and they will be holdouts for eighteen months, not for a decade."
+      ],
+      "resolutions": [
+        {
+          "match": "deploy generative AI in customer service",
+          "resolution": "mixed",
+          "notes": "Widely piloted across large retailers, far from universal deployment."
+        }
+      ]
+    },
+    {
+      "url": "https://example-news.test/2026/markets/the-housing-market-is-collapsing",
+      "title": "The housing market is collapsing",
+      "byline": "By Dane Corliss",
+      "outlet_name": "Example News",
+      "published_at": "2026-02-08T09:00:00Z",
+      "characteristic": "headline states flatly what the body hedges and attributes; prediction still open",
+      "body": [
+        "Analysts suggest the housing market may cool over the coming year, though the range of estimates is unusually wide and several of the forecasters contacted for this article declined to put a number on it at all.",
+        "According to two mortgage brokers, approvals could fall further in the spring. Critics say the brokers' sample is small and skewed toward the south east, and a spokesman for the lenders' association said the figures were not representative of the market as a whole.",
+        "House prices rose 2 percent in the third quarter, the official index shows, and have risen in seven of the last nine quarters. Some economists argue prices will possibly fall by 10 percent by 2028, but that view is not shared across the profession and rests on assumptions about interest rates that the central bank has not endorsed.",
+        "Transaction volumes are reportedly down, and estate agents claim buyers are hesitating. The central bank declined to comment on the outlook for the housing market when asked about the forecasts at a press conference this week."
+      ],
+      "resolutions": []
+    },
+    {
+      "url": "https://ledger-times.test/2023/09/chip-subsidies-the-bill-comes-due",
+      "title": "Chip subsidies: the bill comes due",
+      "byline": "By Priya Raman",
+      "outlet_name": "Ledger Times",
+      "published_at": "2023-09-20T09:00:00Z",
+      "characteristic": "sober headline, one right call and one wrong call",
+      "body": [
+        "Three years into the subsidy race, the fabs that were announced with the loudest press conferences are the ones furthest behind schedule, and the reason is the same everywhere: there are not enough people who can commission a leading-edge tool.",
+        "At least one flagship American fab project will slip past its announced 2025 opening date. Construction is not the constraint; qualified process engineers are, and the training pipeline is measured in years rather than quarters.",
+        "Global semiconductor capital expenditure will fall by more than 20 percent in 2024 as the memory glut works through the system and the logic build-out pauses for demand to catch up.",
+        "The subsidies will still be judged a success politically, because the ribbon-cuttings happen on a different timetable from the wafer starts."
+      ],
+      "resolutions": [
+        {
+          "match": "slip past its announced 2025 opening date",
+          "resolution": "true",
+          "notes": "The flagship project's opening moved to 2026 and then later."
+        },
+        {
+          "match": "capital expenditure will fall by more than 20 percent",
+          "resolution": "false",
+          "notes": "Semi capex rose in 2024 on AI-driven logic and advanced packaging demand."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-ccc-001",
+      "title": "THE CRASH STARTS MONDAY - GET OUT NOW",
+      "byline": "Crash Call Capital",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2023-03-06T14:00:00Z",
+      "characteristic": "finance YouTube alarm bait; crash call that did not happen",
+      "body": [
+        "In this video I walk through why I think the market top is in and why the next two weeks are the most dangerous of the entire cycle.",
+        "The S&P 500 will fall below 3,000 points by the end of 2023. That is a 25 percent drawdown from here and I do not think it is the bottom, it is the first leg.",
+        "Regional bank deposits are leaving at a pace we have not seen since 2008, and the mark-to-market hole in the held-to-maturity books is larger than the entire equity base of several of these institutions.",
+        "I am fully in cash and short-term treasuries and I will not be buying anything until we see capitulation volume. Timestamps below. This is not financial advice."
+      ],
+      "resolutions": [
+        {
+          "match": "fall below 3,000 points",
+          "resolution": "false",
+          "notes": "The S&P 500 closed 2023 near 4,770, up roughly 24 percent on the year."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-ccc-002",
+      "title": "This is the BIGGEST bubble in history (worse than 2008)",
+      "byline": "Crash Call Capital",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2024-01-22T14:00:00Z",
+      "characteristic": "superlative bubble call; failed again",
+      "body": [
+        "Everybody is telling you this time is different. That is exactly what they said in 1999 and exactly what they said in 2007, and the concentration in the index today is worse than either of those periods.",
+        "The market will see a drawdown of at least 50 percent within twelve months. I want to be very clear that I am not hedging this call.",
+        "The top ten names are now a larger share of the index than at any point in the modern era, and the earnings that justify those multiples require a growth rate nobody has sustained for a decade.",
+        "I have been early before and I would rather be early than wrong. Subscribe so you do not miss the follow-up."
+      ],
+      "resolutions": [
+        {
+          "match": "drawdown of at least 50 percent",
+          "resolution": "false",
+          "notes": "No drawdown approaching 50 percent occurred in the twelve months following."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-ccc-003",
+      "title": "URGENT: the banks are about to fail (do this before it's too late)",
+      "byline": "Crash Call Capital",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2023-05-02T14:00:00Z",
+      "characteristic": "urgency bait; partially right on one bank, wrong on the systemic call",
+      "body": [
+        "Three banks have already gone and the market is pricing at least four more. I will show you the specific line item on the balance sheet that tells you which ones are next.",
+        "More than ten regional banks will fail before the end of 2023, and the deposit insurance fund will need a special assessment that Congress will have to approve.",
+        "The unrealised losses in the securities portfolios are not going away unless the curve moves, and the curve is not going to move on the timetable these banks need.",
+        "I am not saying take your money out of the banking system. I am saying know which bank you are with."
+      ],
+      "resolutions": [
+        {
+          "match": "regional banks will fail before the end of 2023",
+          "resolution": "mostly_false",
+          "notes": "Five US banks failed in 2023, and no special assessment vote was required of Congress."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-lam-001",
+      "title": "What a discounted cash flow actually tells you (and what it doesn't)",
+      "byline": "Ledger And Moat",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2023-04-18T14:00:00Z",
+      "characteristic": "descriptive title matching content; careful, hedged, correct",
+      "body": [
+        "A discounted cash flow model is not a prediction machine. It is a way of making your assumptions explicit so that somebody else can tell you which one is wrong.",
+        "In this walk-through I build the model for a mature consumer staples business, and then I show what happens to the output when the terminal growth rate moves by half a percentage point in either direction.",
+        "On current assumptions the company will grow free cash flow more slowly than consensus expects over the next three years, largely because the promotional environment is not going back to where it was.",
+        "If you disagree with the terminal growth assumption, the spreadsheet is linked below and you should change it and see what you get. That is the point of the exercise."
+      ],
+      "resolutions": [
+        {
+          "match": "grow free cash flow more slowly than consensus",
+          "resolution": "true",
+          "notes": "Free cash flow growth came in below consensus in each of the following three years."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-lam-002",
+      "title": "Why I think this stock is expensive at today's price",
+      "byline": "Ledger And Moat",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2024-02-11T14:00:00Z",
+      "characteristic": "hedged valuation call, mostly right",
+      "body": [
+        "I own this business and I still think the price is ahead of the fundamentals, which is an uncomfortable position to hold in public.",
+        "The multiple will likely compress over the next two years even if revenue compounds at the rate management has guided to, because the starting point already discounts flawless execution.",
+        "I could be wrong in one obvious way: if the margin expansion they are guiding to arrives a year early, the multiple is defensible and I look silly.",
+        "I am not selling, I am not adding, and I will revisit this when the next two quarters are on the tape."
+      ],
+      "resolutions": [
+        {
+          "match": "multiple will likely compress",
+          "resolution": "mostly_true",
+          "notes": "The multiple compressed over the following two years, though less than implied."
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=demo-mmx-001",
+      "title": "I'm going ALL IN on this sector before it explodes",
+      "byline": "Momentum Max",
+      "byline_kind": "channel",
+      "outlet_name": "YouTube",
+      "published_at": "2023-11-09T14:00:00Z",
+      "characteristic": "hype title, one right call and one wrong call",
+      "body": [
+        "This is the setup I have been waiting eighteen months for and I am sizing it accordingly. Full position, no trailing stop, and I will show you the exact entry.",
+        "This sector will outperform the index by more than 30 percent over the next twelve months, and the flows have not even started yet.",
+        "Retail sentiment surveys are at the lows that have historically marked the start of a run, and the short interest is the highest it has been since the 2020 dislocation.",
+        "The whole sector will double by the end of next year. I know how that sounds and I am saying it anyway."
+      ],
+      "resolutions": [
+        {
+          "match": "outperform the index by more than 30 percent",
+          "resolution": "mostly_true",
+          "notes": "The sector outperformed by roughly 27 percent over the following year."
+        },
+        {
+          "match": "sector will double",
+          "resolution": "false",
+          "notes": "The sector gained roughly 34 percent, well short of doubling."
+        }
+      ]
+    }
+  ]
+}

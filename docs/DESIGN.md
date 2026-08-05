@@ -1,0 +1,227 @@
+# Design
+
+## Shape of the system
+
+```
+┌── Chrome MV3 extension ──────────────┐        ┌── FastAPI backend ─────────────┐
+│ content script                       │        │ analysis/   signals + claims   │
+│   extract.ts    articles             │  POST  │ identity/   byline → author    │
+│   youtube.ts    videos and channels  │───────▶│ scoring/    trust index        │
+│   highlight.ts  mark the sentences   │        │ verification/ search + stance  │
+│   Overlay.tsx   badge and panel      │◀───────│ services.py glue               │
+│ popup           settings + summary   │  JSON  │ api/        HTTP routes        │
+└──────────────────────────────────────┘        └────────────────────────────────┘
+                                                          │
+                                                          ▼
+                                          DuckDuckGo / Tavily / Brave / fixture
+```
+
+Three processes, one direction of dependency. The extension knows about the API;
+the API knows nothing about the extension.
+
+## The one idea that keeps this small
+
+**A video is an article.** The title is the headline, the channel is the author,
+the description and transcript are the body. That single decision means YouTube
+support needs no new backend concepts — no `Video` model, no `Channel` model, no
+platform abstraction, no strategy registry. A channel's track record is built by
+exactly the machinery that builds a journalist's, which is also why a person who
+both writes and posts videos ends up with one record rather than two.
+
+What YouTube actually cost on the backend:
+
+| Change | Size |
+| --- | --- |
+| `byline_kind: "person" \| "channel"` on the analyze request | one field |
+| `parse_channel()` beside `parse_byline()` | one function |
+| YouTube branch in `canonical_url()` | one branch |
+| `alarm_bait` detector | one detector in the existing list |
+
+Everything else — identity, claims, verification, trust — was already right.
+
+## Data model
+
+Five tables. `Article` covers videos too.
+
+```
+Outlet ─┬─ Article ──┬─ Claim ── VerificationRun
+        │      │     │
+        │   (m2m)    │
+        │      │     │
+        └─── Author ─┘
+              └─ AuthorAlias
+```
+
+| Table | Carries |
+| --- | --- |
+| `Author` | `canonical_key` (the identity), display name, home outlet, bio |
+| `AuthorAlias` | A byline spelling → author. Nullable `outlet_domain`: global or outlet-scoped |
+| `Article` | URL (canonical), title, clickbait score, the signals that produced it, body excerpt |
+| `Claim` | Text, kind, assertiveness, deadline, resolution, how it was resolved |
+| `VerificationRun` | One search attempt: query, provider, evidence, suggested verdict |
+
+`Claim.resolution` is a six-valued scale, not a boolean, because "mostly false"
+is the honest answer more often than "false". `RESOLUTION_OUTCOME` maps it to a
+number for scoring; `unresolved` and `unverifiable` map to `None` and contribute
+nothing.
+
+## Analysis
+
+### Signals
+
+Eleven detectors, each a function `PageContent -> Signal | None`, in one list.
+Adding a signal means writing a function and adding it to `DETECTORS` — there is
+no plugin system because eleven functions do not need one.
+
+Every signal returns the exact text it fired on, tagged `headline` or `body`.
+That is not decoration: the body evidence is what the content script highlights,
+and highlighting is what makes "claims X but isn't X" visible rather than
+asserted.
+
+The three that carry the product:
+
+| Signal | Fires when | Weight |
+| --- | --- | --- |
+| `assertive_headline_hedged_body` | Headline unhedged; supporting passages hedge (mean hedge density ≥ 0.2, ≥ 2 hedged sentences) | 1.5 |
+| `attribution_stripped` | Body attributes the claim to a source; headline states it flatly (≥ 50% of topical sentences attributed) | 1.3 |
+| `headline_body_divergence` | ≥ 3 substantive headline terms, ≥ 40% of them, absent from the body | 1.1 |
+
+The rest — `curiosity_gap`, `hype_lexicon`, `alarm_bait`, `absolutes`,
+`unanswered_question`, `vague_authority`, `emotional_punctuation`, `listicle`,
+`thin_body` — are cheaper judgements about the title alone.
+
+Score is `100 × clamp(Σ severity×weight / 3.0)`. The saturation constant means
+three strong signals reach the top of the scale; it is a presentation choice, not
+a probability.
+
+**Two sentence sets, deliberately different.** `_topical_body_sentences()` is the
+strict set: sentences sharing substantive terms with the headline. It answers
+"where does the article make this claim?", which is what an attribution check
+needs. `_supporting_sentences()` adds the first three sentences regardless of
+vocabulary overlap, because news writing puts the thesis in the lede, often in
+different words. Using the strict set for hedging missed real cases; using the
+loose set for attribution produced false positives on ordinary sourcing.
+
+### Claims
+
+A sentence is a claim if it has a prediction cue (`will`, `is set to`,
+`forecast`) and no antipattern (`had predicted` — reporting someone else's
+forecast is not making one). Deadlines come from horizon patterns: `by 2030`,
+`within five years`, `over the next two years`, `next year`.
+
+`assertiveness` is `1 - hedge_ratio`. It matters for scoring: being wrong while
+hedging costs less than being wrong while certain, which is the behaviour the
+index should reward.
+
+### Analyzer protocol
+
+`Analyzer` has one method. `HeuristicAnalyzer` is the default and the target
+state. `LLMAnalyzer` implements the same protocol so the rules can be measured
+against a model as they mature — it exists to be compared with, not depended on.
+Verification is LLM-free by the same logic.
+
+## Identity
+
+Normalization handles the mechanical cases: honorifics, initials, accents,
+`Smith, Jane`, job titles, `By ` prefixes. The alias table handles what
+normalization cannot: `J. Smith` is only Jane Smith if someone says so.
+
+Aliases resolve most-specific-first — outlet-scoped, then global, then the
+canonical key. That ordering is what lets two different A. Andersons coexist at
+two outlets.
+
+Channels share the person namespace. `parse_channel()` splits handles on
+separators and camel case, so `@LedgerAndMoat`, `Ledger And Moat` and
+`ledger and moat` collapse to one key. The upside is that a real person who
+writes and broadcasts gets one record. The risk is that a brand name collides
+with a person's name; the alias table can split them, but someone has to notice.
+
+## Verification
+
+```
+claim → build_query() → provider.search() → score_stance() per result → aggregate()
+```
+
+`build_query()` drops the prediction verbs (searching for "will" is useless),
+keeps entities and substantive terms, and appends the deadline year.
+
+`score_stance()` returns `(stance, reason, relevance)`. Stance comes from cue
+lexicons and from numeric threshold comparison — "will exceed 40%" against
+"reached 20.4%" is a refutation the lexicons would miss. Results below 0.15
+relevance score zero rather than guessing.
+
+`aggregate()` weights by source and *lowers confidence when sources disagree*
+rather than averaging the disagreement away. A claim past its deadline can be
+false; one before it is marked provisional.
+
+Providers are swappable behind one protocol: keyless DuckDuckGo by default,
+Tavily and Brave with keys, and a fixture provider reading a local JSON corpus so
+tests never touch the network.
+
+## Trust index
+
+```
+trust = 100 × (0.6 × accuracy + 0.2 × headline_integrity + 0.2 × calibration)
+```
+
+- **accuracy** — `1 − Brier`, where Brier is the mean squared distance between
+  how firmly a claim was asserted and how it resolved. Shrunk toward 0.5 with a
+  pseudo-count of 5, so one correct call gives 0.58, not 1.0.
+- **headline_integrity** — `1 − mean_clickbait/100` across their documents.
+- **calibration** — `1 − |mean_assertiveness − mean_outcome|`. Positive
+  overconfidence means asserting harder than outcomes justify.
+
+The components are always returned alongside the composite. A single number is
+what people act on, and a single number from three claims should not look like a
+single number from three hundred.
+
+## Extension
+
+The content script decides what it is looking at, once:
+
+```
+youTubeView()  →  "channel"  →  look up the record, show it
+               →  "watch"    →  extractVideo()  ─┐
+               →  "other"    →  extractPage()   ─┴→ analyze → overlay + highlight
+```
+
+YouTube detection is by `og:url`, not hostname — that is what YouTube publishes,
+it survives `m.` and `youtu.be`, and it is what lets the E2E suite test the
+YouTube path against a local fixture.
+
+The overlay is a two-case union (`analysis` or `author`), rendered into a shadow
+root so page CSS cannot reach it and ours cannot reach the page. Highlighting
+searches a whitespace-normalized projection of each text node, because the
+backend works on normalized prose while the DOM keeps the source's line wrapping
+— a plain `indexOf` misses almost every multi-line paragraph.
+
+SPA navigation is watched with `yt-navigate-finish` plus a one-second interval.
+Without it, a content script that runs once shows the first video's verdict
+forever.
+
+## Decisions worth remembering
+
+| Decision | Why | Cost |
+| --- | --- | --- |
+| Videos reuse `Article` | No platform abstraction; cross-platform identity falls out free | `Article` has a slightly odd name for a video |
+| Rules by default, LLM optional | Runs with no key, instantly, deterministically; the target state is fewer models not more | Rules miss synonyms and implication |
+| Six-valued resolution | "Mostly false" is usually the honest answer | More states to handle in the UI |
+| Seed runs the real analyzer | The corpus is a regression test, not a separate fiction | Seeding is slower and can fail loudly — which is the point |
+| Shrink accuracy toward neutral | A thin record should not look like a strong one | Genuinely accurate new authors are understated at first |
+| Verdicts are suggestions | Automated resolution decides someone's credibility score | Requires a human in the loop to be worth much |
+
+## Known limits
+
+- **Synonyms defeat `headline_body_divergence`.** A headline saying "chip" over
+  a body saying "semiconductor" looks like a headline making things up. The
+  ≥ 3-missing-terms floor keeps it from firing on one substitution; it does not
+  fix the underlying blindness.
+- **Stance scoring is lexical.** It catches explicit refutation and numeric
+  shortfalls, not implication, sarcasm, or partial fulfilment.
+- **Transcripts are only read when the panel is open.** Silently fetching
+  caption tracks is a larger promise than this prototype should make, so a video
+  with a thin description is analyzed on its title and flagged `thin_body`.
+- **DuckDuckGo scraping is fragile.** It is the keyless default so the prototype
+  works with no setup; it will break when the markup changes.
+- **Same-name-different-person is manual.** The alias table can split them, but
+  nothing detects the collision.
