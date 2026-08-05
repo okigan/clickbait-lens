@@ -65,3 +65,69 @@ def test_headline_prediction_extracted_first():
 def test_short_and_giant_sentences_are_skipped():
     assert classify("It will.", REF) is None
     assert classify("will " * 200, REF) is None
+
+
+# --- Precision -------------------------------------------------------------
+#
+# Every test above asks "is this prediction found?" — recall. None asked "is
+# this non-prediction rejected?" — precision. A real article (ACM Queue, "Eight
+# Myths on Software Engineering and GenAI") produced forty "claims", of which
+# the first two on screen were a sentence about completed research and a
+# sentence about what evidence shows. Both are below.
+
+
+def not_a_prediction(sentence: str) -> None:
+    claim = classify(sentence, REF)
+    assert claim is None or claim.kind is not ClaimKind.prediction, (
+        f"classified as a prediction: {sentence!r}"
+    )
+
+
+def test_project_as_a_noun_is_not_a_forecast():
+    # "projects" is a noun here. The cue list used to match it as the verb.
+    not_a_prediction("Multiple research projects have looked at how developers spend their days.")
+    not_a_prediction("The team shipped three infrastructure projects last quarter.")
+
+
+def test_project_as_a_verb_still_is_a_forecast():
+    claim = classify("The agency projects that demand will double by 2030.", REF)
+    assert claim is not None and claim.kind is ClaimKind.prediction
+
+
+def test_reported_evidence_is_not_the_authors_own_forecast():
+    not_a_prediction(
+        "Taken together, the evidence suggests many things impact whether adoption "
+        "will be successful in a given organization."
+    )
+    not_a_prediction("Research shows teams will adopt whatever tooling is cheapest.")
+    not_a_prediction("Studies show that review latency will dominate cycle time.")
+
+
+def test_embedded_question_is_not_a_prediction():
+    not_a_prediction("It remains an open question whether the tooling will pay for itself.")
+    # The modal is not the only cue here, so the forecast survives.
+    claim = classify(
+        "Whether it crashes is unclear, but we forecast a 20 percent drop by 2027.", REF
+    )
+    assert claim is not None and claim.kind is ClaimKind.prediction
+
+
+def test_ordinary_article_prose_yields_few_predictions():
+    """A precision floor on prose that contains exactly one forecast.
+
+    The failure this guards against is quantitative, not categorical: the
+    extractor returned forty claims on a 2,000-word article that makes one
+    prediction, and the count itself was the tell.
+    """
+    body = (
+        "Generative AI is reshaping software engineering, but the narrative has "
+        "gotten ahead of the evidence. Multiple research projects have looked at "
+        "how developers spend their days. The evidence suggests many things "
+        "impact whether these tools will be successful in a given team. "
+        "This article examines eight of the most common misconceptions. "
+        "Adoption will exceed 80 percent of enterprise teams by 2027."
+    )
+    claims = extract_claims(body=body, title="Eight myths on software engineering", reference=REF)
+    predictions = [c for c in claims if c.kind is ClaimKind.prediction]
+    assert len(predictions) == 1, [c.text for c in predictions]
+    assert "80 percent" in predictions[0].text

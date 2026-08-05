@@ -112,6 +112,83 @@ function extractTitle(jsonLdHeadline?: string): string {
   ).trim();
 }
 
+/**
+ * Does this line read as a list of people's names?
+ *
+ * The shape-based test, used only when no publisher metadata exists. It has to
+ * be strict: a false positive invents an author and then attaches a track record
+ * to them, which is the worst thing this extension can do. So every fragment
+ * must look like a name — two to four capitalized words, no digits, no verbs
+ * hiding in a sentence.
+ */
+const NOT_A_NAME_WORD = new Set(
+  ("the a an and or of for with without on in to from how why what when where which " +
+    "your our their my its new best top guide part vol volume issue examining " +
+    "understanding building inside about into after before").split(" "),
+);
+
+export function looksLikeNameList(value: string): boolean {
+  const line = value.trim();
+  if (line.length < 5 || line.length > 200) return false;
+  // Prose gives itself away with terminal punctuation and internal stops.
+  // Initials ("Jane Q. Smith") are removed first so they do not read as stops.
+  if (/[.!?;:](\s|$)/.test(line.replace(/\b[A-Z]\.\s?/g, ""))) return false;
+  if (/\d|@|https?:|\||©/.test(line)) return false;
+
+  const fragments = line
+    .replace(/^\s*(?:by|words by|written by)\s+/i, "")
+    .split(/,|\band\b|&/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (fragments.length === 0 || fragments.length > 12) return false;
+
+  return fragments.every((fragment) => {
+    const parts = fragment.split(/\s+/);
+    if (parts.length < 2 || parts.length > 4) return false;
+    return parts.every(
+      (part) =>
+        // Capitalized throughout: "Margaret-Anne Storey", "Emerson Murphy-Hill".
+        /^[A-Z][A-Za-z'’-]*\.?$/.test(part) &&
+        // A Title Case subtitle passes the shape test otherwise. No surname is
+        // "The" or "Guide", so one such word disqualifies the whole line.
+        !NOT_A_NAME_WORD.has(part.toLowerCase().replace(/\.$/, "")),
+    );
+  });
+}
+
+/**
+ * Last resort: read the byline off the page's own layout.
+ *
+ * Plenty of real publishers ship no JSON-LD, no `article:author` meta tag and no
+ * `.byline` class — ACM Queue prints the authors as a bare heading under the
+ * title. Without this the extension reports "no byline found" on a page whose
+ * authors are the largest text on the screen after the headline.
+ */
+function bylineNearHeadline(): string | null {
+  const heading = document.querySelector("h1");
+  if (!heading) return null;
+
+  const all = Array.from(document.querySelectorAll("h2,h3,h4,h5,p,div,span,address"));
+  const after = all.filter(
+    (node) =>
+      heading.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING &&
+      !node.contains(heading),
+  );
+
+  const dek = extractDek();
+
+  // Only the first handful: further down the page a photo credit or a quote
+  // can pass the same shape test.
+  for (const node of after.slice(0, 25)) {
+    // Skip wrappers — we want the element that holds the names directly.
+    if (node.querySelector("h2,h3,h4,h5,p,div,span,address")) continue;
+    const value = text(node);
+    if (value === dek) continue;
+    if (looksLikeNameList(value)) return value;
+  }
+  return null;
+}
+
 function extractByline(jsonLdByline?: string): string | null {
   if (jsonLdByline) return jsonLdByline;
   const fromMeta = meta("article:author", "author", "byl", "parsely-author");
@@ -120,7 +197,7 @@ function extractByline(jsonLdByline?: string): string | null {
     const value = text(document.querySelector(selector));
     if (value && value.length < 160) return value;
   }
-  return null;
+  return bylineNearHeadline();
 }
 
 function extractDek(): string | null {

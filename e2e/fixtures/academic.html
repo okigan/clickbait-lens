@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+  A page shaped like the ones that broke us.
+
+  Modelled on a real trade-journal article (ACM Queue) rather than on the
+  selectors we happen to support. Specifically it ships:
+
+    * no JSON-LD, no `article:author` meta tag, no `.byline` class — the byline
+      is a bare <h3> under the headline, which is how the page renders it;
+    * inline citation markers glued to the full stop ("percent.6,9,17 That");
+    * "research projects" as a noun, and "the evidence suggests … whether … will"
+      as reported evidence — both of which used to read as forecasts;
+    * exactly one real prediction, so the prediction count is checkable.
+
+  Every name here is invented. See docs/GOAL.md § The line we do not cross.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Eight myths about generative AI and software work | Example Queue</title>
+    <meta property="og:site_name" content="Example Queue" />
+    <meta property="og:description" content="Examining the most common misconceptions" />
+    <style>
+      body { font: 16px/1.6 -apple-system, sans-serif; margin: 0 auto; max-width: 720px; padding: 40px 20px; }
+      h3 { font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="issue">May 26, 2026 — Volume 24, issue 2</div>
+      <h1>Eight myths about generative AI and software work</h1>
+      <h2>Examining the most common misconceptions</h2>
+      <h3>
+        Dana Wexley, Priya Nandakumar, Margaret-Anne Rowe, Tobias Lindqvist, Ines Calderon, and
+        Emerson Vance-Hill
+      </h3>
+      <article>
+        <p>
+          Generative AI is reshaping software engineering, but the narrative has gotten ahead of
+          the evidence. Marketing claims, anecdotal wins, and misread studies have given rise to a
+          set of persistent myths that are quietly driving poor decisions about adoption, tooling,
+          and how teams measure success.
+        </p>
+        <p>
+          This article examines eight of the most common misconceptions. Multiple research projects
+          have looked at how developers actually spend their days, and the answer is not what the
+          tooling vendors assume. Developers spend far less of the working week writing code than
+          the pitch decks suggest.6,9,17 The 2024 industry survey put the figure closer to fourteen
+          percent, which means that code generation touches a small slice of the job even when it
+          works perfectly.
+        </p>
+        <p>
+          Taken together, the evidence suggests many things impact whether these tools will be
+          successful in a given organization, including review capacity, onboarding, and how much
+          of the existing codebase anyone still understands. None of that is captured by the
+          benchmarks the vendors publish, and none of it transfers cleanly between teams.
+        </p>
+        <p>
+          The one firm claim we are willing to make is this: adoption will exceed 80 percent of
+          enterprise engineering teams by 2027, whatever the measured productivity effect turns out
+          to be. Procurement momentum has already decided that question, and the studies will be
+          arguing about the size of the effect long after the purchase orders are signed.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

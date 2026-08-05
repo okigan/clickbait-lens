@@ -84,7 +84,7 @@ test.describe("YouTube", () => {
     await expect(author).toContainText("youtube.com");
 
     // A channel page has no clickbait score, so no claims tab is offered.
-    await expect(page.getByTestId("cbl-tab-claims")).toHaveCount(0);
+    await expect(page.getByTestId("cbl-tab-predictions")).toHaveCount(0);
   });
 
   test("resolving a prediction against evidence moves the channel's record", async ({
@@ -97,7 +97,7 @@ test.describe("YouTube", () => {
     await page.getByTestId("cbl-tab-authors").click();
     const before = Number(await page.getByTestId("cbl-trust-index").first().innerText());
 
-    await page.getByTestId("cbl-tab-claims").click();
+    await page.getByTestId("cbl-tab-predictions").click();
     const claim = page
       .getByTestId("cbl-claim")
       .filter({ hasText: "grow free cash flow more slowly" })

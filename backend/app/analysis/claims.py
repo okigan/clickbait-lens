@@ -32,8 +32,14 @@ PREDICTION_CUES: tuple[str, ...] = (
     "predict",
     "predicts",
     "predicted",
-    "project",
-    "projects",
+    # "project" is a noun at least as often as it is a forecasting verb:
+    # "multiple research projects have looked at…" is a statement about
+    # completed work, not a forecast. Only the complement forms are the verb.
+    "projects that",
+    "projects a",
+    "projects an",
+    "project that",
+    "projects to",
     "projected",
     "anticipate",
     "anticipates",
@@ -48,8 +54,13 @@ PREDICTION_CUES: tuple[str, ...] = (
     "over the next",
 )
 
-#: Sentences about the past that merely *report* someone else's forecast are not
-#: the author's own prediction.
+#: Sentences that *report* a forecast or a finding rather than making one.
+#:
+#: Two families. The past-tense ones ("had predicted") report someone else's
+#: earlier forecast. The present-tense ones ("the evidence suggests") report what
+#: a body of work shows; the modal that follows belongs to the research being
+#: described, not to the author. Scoring either against the author's record would
+#: credit or blame them for a sentence they did not assert.
 PREDICTION_ANTIPATTERNS: tuple[str, ...] = (
     "had predicted",
     "previously predicted",
@@ -57,7 +68,31 @@ PREDICTION_ANTIPATTERNS: tuple[str, ...] = (
     "had forecast",
     "was expected to",
     "were expected to",
+    "evidence suggests",
+    "evidence shows",
+    "evidence indicates",
+    "research suggests",
+    "research shows",
+    "research indicates",
+    "studies show",
+    "studies suggest",
+    "the study found",
+    "the data show",
+    "the data shows",
+    "the survey found",
+    "the report found",
 )
+
+#: Modal cues that only mark a sentence as future-tense. They are the weakest
+#: evidence of a prediction and the easiest to trip: every embedded question and
+#: relative clause in an article carries one.
+_MODAL_CUES: frozenset[str] = frozenset({"will", "won't", "will not", "shall"})
+
+#: ``…whether GenAI will be successful`` poses a question. Nothing in it can come
+#: true or fail to, so it is not scoreable. Deliberately not extended to "if":
+#: ``if rates rise the market will fall`` is a conditional forecast, which is a
+#: different problem and one we would rather keep than silently drop.
+_EMBEDDED_QUESTION = re.compile(r"\bwhether\b[^.;]{0,120}?\b(?:will|won't|shall)\b", re.I)
 
 OPINION_CUES: tuple[str, ...] = (
     "i think",
@@ -271,7 +306,13 @@ def _prediction_cues(sentence: str) -> list[str]:
     low = sentence.lower()
     if contains_any(low, PREDICTION_ANTIPATTERNS):
         return []
-    return [c for c in PREDICTION_CUES if re.search(rf"\b{re.escape(c)}\b", low)]
+    cues = [c for c in PREDICTION_CUES if re.search(rf"\b{re.escape(c)}\b", low)]
+    # Only discount the embedded question when a bare modal is the whole reason
+    # we called this a prediction. "Whether it crashes is unclear, but we expect
+    # a 20 percent drop" still contains a forecast worth tracking.
+    if cues and all(c in _MODAL_CUES for c in cues) and _EMBEDDED_QUESTION.search(low):
+        return []
+    return cues
 
 
 def classify(sentence: str, reference: date | None = None) -> ExtractedClaim | None:

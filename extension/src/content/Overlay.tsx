@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { setResolution, verifyClaim } from "../shared/api";
+import { splitClaims } from "../shared/types";
 import type {
   Analysis,
   Author,
@@ -358,7 +359,7 @@ export function AuthorCard({ author }: { author: Author }) {
   );
 }
 
-type Tab = "signals" | "claims" | "authors";
+type Tab = "signals" | "predictions" | "authors";
 
 export function Panel({
   analysis,
@@ -372,8 +373,8 @@ export function Panel({
   onRefresh: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("signals");
-  const predictions = useMemo(
-    () => analysis.claims.filter((c) => c.kind === "prediction" || c.kind === "headline_promise"),
+  const { scoreable: predictions, other } = useMemo(
+    () => splitClaims(analysis.claims),
     [analysis.claims],
   );
 
@@ -398,11 +399,11 @@ export function Panel({
         </button>
         <button
           role="tab"
-          aria-selected={tab === "claims"}
-          onClick={() => setTab("claims")}
-          data-testid="cbl-tab-claims"
+          aria-selected={tab === "predictions"}
+          onClick={() => setTab("predictions")}
+          data-testid="cbl-tab-predictions"
         >
-          Claims ({predictions.length})
+          Predictions ({predictions.length})
         </button>
         <button
           role="tab"
@@ -433,7 +434,7 @@ export function Panel({
             )}
           </>
         )}
-        {tab === "claims" && (
+        {tab === "predictions" && (
           <>
             {predictions.length === 0 ? (
               <p className="empty">No falsifiable predictions found in this article.</p>
@@ -457,7 +458,10 @@ export function Panel({
         )}
       </div>
       <div className="foot">
-        <span>{analysis.claims.length} claims extracted</span>
+        {/* Both numbers, both named. Never one total that could be read as either. */}
+        <span data-testid="cbl-claim-counts">
+          {predictions.length} scoreable · {other.length} not scoreable
+        </span>
         <button className="action" onClick={onRefresh} data-testid="cbl-refresh">
           Re-analyze
         </button>

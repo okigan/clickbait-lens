@@ -109,6 +109,18 @@ A sentence is a claim if it has a prediction cue (`will`, `is set to`,
 forecast is not making one). Deadlines come from horizon patterns: `by 2030`,
 `within five years`, `over the next two years`, `next year`.
 
+Precision matters more than recall here, and the cue list is where it is won or
+lost. Three failure shapes are handled explicitly, each found on a real page:
+
+- **A cue word that is also a noun.** "Multiple research *projects* have looked
+  at…" is not a forecast. Only the verb's complement forms count.
+- **Reported evidence.** "The evidence *suggests* … these tools *will* be
+  successful" describes what research shows. The modal belongs to the research,
+  not to the author, so it cannot land on the author's record.
+- **Embedded questions.** "…*whether* it *will* pay for itself" asks; it does
+  not assert. Nothing in it can come true. Only discounted when a bare modal is
+  the sole cue, so a real forecast in the same sentence still survives.
+
 `assertiveness` is `1 - hedge_ratio`. It matters for scoring: being wrong while
 hedging costs less than being wrong while certain, which is the behaviour the
 index should reward.
@@ -223,6 +235,13 @@ each objection maps onto a decision here.
 The through-line: **the denominator and the measurement point are the argument**.
 Both are reported, never silently chosen.
 
+That rule binds our own UI, and it took a bug report to make us apply it there.
+The overlay shipped a tab reading `Claims (8)` above a footer reading `40 claims
+extracted` — predictions in one place, every extracted statement in the other,
+the same word on both. `splitClaims()` in `extension/src/shared/types.ts` is now
+the single definition of "scoreable", and no surface derives its own. Where a
+count appears, both figures appear and both are named.
+
 ## Extension
 
 The content script decides what it is looking at, once:
@@ -236,6 +255,15 @@ youTubeView()  →  "channel"  →  look up the record, show it
 YouTube detection is by `og:url`, not hostname — that is what YouTube publishes,
 it survives `m.` and `youtu.be`, and it is what lets the E2E suite test the
 YouTube path against a local fixture.
+
+Byline extraction goes structured-first: JSON-LD, then meta tags, then the class
+names publishers converge on. When none of that exists — and on plenty of real
+sites it does not; a trade journal may simply print the authors as a heading —
+the last resort reads the *shape* of the lines after the `<h1>`. That test is
+deliberately strict (two to four capitalized words per fragment, no digits, no
+sentence punctuation, no title words like "The" or "Guide"), because a false
+positive here does not merely mislabel a page: it invents a person and starts
+keeping a record against them.
 
 The overlay is a two-case union (`analysis` or `author`), rendered into a shadow
 root so page CSS cannot reach it and ours cannot reach the page. Highlighting

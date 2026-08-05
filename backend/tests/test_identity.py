@@ -13,6 +13,32 @@ def test_multiple_authors_split():
     assert names == ["Jane Smith", "Bob Lee"]
 
 
+def test_academic_byline_with_six_authors_and_hyphenated_names():
+    """The shape of a real ACM Queue byline, with invented names.
+
+    No "By" prefix, an Oxford comma before "and", six authors, and hyphenated
+    surnames. The extension reported "no byline found" on that page; the failure
+    was in the DOM scraping, but this is the string it now has to hand over.
+    Names are invented on principle — nothing in the test suite creates a record
+    against a real person.
+    """
+    names = [
+        display
+        for display, _ in parse_byline(
+            "Dana Wexley, Priya Nandakumar, Margaret-Anne Rowe, Tobias Lindqvist, "
+            "Ines Calderon, and Emerson Vance-Hill"
+        )
+    ]
+    assert names == [
+        "Dana Wexley",
+        "Priya Nandakumar",
+        "Margaret-Anne Rowe",
+        "Tobias Lindqvist",
+        "Ines Calderon",
+        "Emerson Vance-Hill",
+    ]
+
+
 def test_honorifics_initials_and_case_fold_together():
     assert normalize_name("Dr. JANE Q. Smith") == "jane q smith"
     assert normalize_name("Smith, Jane") == "jane smith"

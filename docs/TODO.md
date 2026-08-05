@@ -4,7 +4,7 @@
 
 - **Repo**: <https://github.com/okigan/clickbait-lens>, branch `main`.
 - **Built and working**: backend, Chrome extension, YouTube support, bootstrap
-  corpus, broken-clock detection. 87 pytest + 15 Playwright, all green.
+  corpus, broken-clock detection. 98 pytest + 18 Playwright, all green.
 - **Not built yet**: the web app. It is the next milestone and the reason the
   broken-clock detector cannot yet run against a real channel — see § Now.
 - **Run it**: `make install`, `make serve` (port 8787), `make build`, then load
@@ -17,10 +17,16 @@
       to its own repo; `main` was never touched and no PR was opened. Deleting
       it needs the GitHub UI — the session's git proxy returns 403 on branch
       deletion.
-- [ ] Verify the extension against a real news site and a real YouTube page.
-      Everything so far has been exercised against local fixtures, which match
-      the DOM structures we coded for by construction. Real pages will break
-      extraction in ways the fixtures cannot reveal.
+- [x] ~~Verify the extension against a real news site.~~ Done, by a human, once,
+      on one article — and it broke in four ways. See § Milestone 5. Still open
+      for a real YouTube page, and for breadth: one article is one layout.
+- [ ] Verify the extension against a real YouTube page.
+- [ ] **Rhetorical futures.** "The studies will be arguing about this for years"
+      is grammatically a forecast and rhetorically a shrug. We extract it. No
+      general rule for telling it from a real call has suggested itself yet;
+      until one does, it inflates prediction counts on essayistic writing.
+      Locked in `e2e/tests/extension.spec.ts` as a documented allowance, so
+      whoever fixes it will see the test loosen.
 
 Ordering rule: finish one path end to end before widening. See
 `DEVELOP.md` § Working principles.
@@ -73,12 +79,68 @@ Ordering rule: finish one path end to end before widening. See
 - [x] Corpus extended: 7 crash calls with one blue-moon hit → flagged; careful channel → not
 - [x] 13 unit tests, 2 E2E tests, corpus regression tests
 
+### Milestone 5 — the first real page
+One human opened one real article (ACM Queue, an academic-register trade
+journal) and it broke four ways at once. All four are fixed; the entry worth
+keeping is *why the suite was green while they were broken*.
+
+- [x] **Two denominators, one word.** A tab read `Claims (8)` above a footer
+      reading `40 claims extracted`. Both numbers were right; one counted
+      predictions, the other counted everything. `splitClaims()` in
+      `extension/src/shared/types.ts` is now the only place either number comes
+      from, the tab says "Predictions", and the footer names both figures.
+- [x] **`projects` the noun read as `projects` the verb.** "Multiple research
+      projects have looked at…" was a forecast. The cue is now the complement
+      forms only (`projects that`, `projects to`).
+- [x] **Reported evidence read as the author's own forecast.** "The evidence
+      suggests … whether these tools will be successful" was a prediction.
+      Present-tense reporting joins the antipattern list, and `whether … will`
+      is recognized as an embedded question.
+- [x] **Inline citation markers destroyed sentence splitting.**
+      `…percent.6,9,17 The 2024…` has no whitespace after the stop, so two
+      sentences merged into a run-on that was extracted whole.
+- [x] **No byline found** on a page with no JSON-LD, no `article:author` and no
+      `.byline` class. `bylineNearHeadline()` now reads the shape of the line
+      itself, strictly, because a false positive invents a person.
+
+Why the suite missed all of it:
+
+1. Every claim test asked "is this prediction found?" — recall. Not one asked
+   "is this non-prediction rejected?" — precision. `tests/test_claims.py` now
+   has a § Precision block.
+2. No test compared two numbers on the same screen. E2E now asserts the tab, the
+   footer and the card count agree, across three fixtures.
+3. The fixtures were written to match the selectors we had coded, which makes
+   them close to circular. `e2e/fixtures/academic.html` is written from a real
+   page's shape instead — bare-heading byline, citation markers, academic
+   register — and it is the one that fails when extraction regresses.
+
 ## Decision: web app and extension, web app next
 
 Both, and they are not alternatives — see `GOAL.md` § Surfaces. The extension
 answers "what am I looking at"; the web app answers "what is this person's
 record". The web app comes next because the broken-clock detector needs a back
 catalogue, and an extension only sees the page you are on.
+
+## Open: should the extension use Chrome's side panel?
+
+Worth doing, as a **split**, not a replacement:
+
+- **Keep the in-page badge.** It is the only part that appears without a click.
+  An ambient score you did not ask for is the whole affordance; a side panel
+  cannot open itself on page load.
+- **Move the panel body to the side panel** (`chrome.sidePanel`, MV3, Chrome
+  114+). Predictions, authors and the record are the parts that will grow —
+  back catalogue, per-claim evidence, resolution history — and they are cramped
+  in a floating card that also covers the article being read. A side panel is a
+  real extension page: no Shadow DOM isolation work, no z-index fights with the
+  host page, and it survives navigation instead of re-mounting.
+- **Highlighting stays in the content script** either way, so the content script
+  does not go away.
+
+Cost: `sidePanel` is Chrome-only (Firefox's `sidebarAction` differs), and the
+panel and popup would want to share components — which they already do
+(`AuthorCard`). Not started.
 
 ## Next
 
@@ -105,25 +167,7 @@ catalogue, and an extension only sees the page you are on.
 - [ ] **Batch verification.** Resolve every open claim for one author from the
       author panel, rather than one at a time.
 
-#### Milestone 4 — record shape (the broken-clock detector)
-- [x] `direction` on claims: does this person ever call anything but one way
-- [x] Repeat-call clustering — twenty videos of "the crash is coming" is one prediction
-- [x] Naive-baseline comparison: would "no, that won't happen" have scored better?
-- [x] Brier skill vs. a base-rate forecaster, withheld when the sample cannot support it
-- [x] Denominator transparency: vague statements and deadline-free predictions reported
-- [x] Period span, so a record inside one market regime says so
-- [x] `broken_clock` flag surfaced as a badge, with a plain-language verdict
-- [x] Corpus extended: 7 crash calls with one blue-moon hit → flagged; careful channel → not
-- [x] 13 unit tests, 2 E2E tests, corpus regression tests
-
-## Decision: web app and extension, web app next
-
-Both, and they are not alternatives — see `GOAL.md` § Surfaces. The extension
-answers "what am I looking at"; the web app answers "what is this person's
-record". The web app comes next because the broken-clock detector needs a back
-catalogue, and an extension only sees the page you are on.
-
-## Next — coverage
+### Next — coverage
 - [ ] **Channel page → recent videos.** On a channel page, list the videos we
       have scored with their claims, so the record is browsable in place.
 - [ ] **Deadline watch.** Claims whose target date has passed and are still

@@ -13,6 +13,14 @@ from collections.abc import Iterable
 _SENTENCE_END = re.compile(r"(?<=[.!?])[\s ]+(?=[\"'“(\[]?[A-Z0-9])")
 _WORD = re.compile(r"[a-z0-9][a-z0-9'’\-]*")
 
+#: Inline citation markers, as academic and trade publishers render them:
+#: ``…closer to 14 percent.6,9,17 That means…``. The reference numbers sit
+#: directly against the full stop with no space, so the splitter below sees no
+#: sentence boundary and two sentences merge into one run-on that then reads as a
+#: single long "claim". The lookbehind requires a letter or closing punctuation
+#: before the stop, which is what keeps decimals ("3.14 Percent") out.
+_CITATION_MARKER = re.compile(r"(?<=[a-z\)\"”’'])([.!?])\d+(?:\s*[,–-]\s*\d+)*(?=\s|$)")
+
 STOPWORDS: frozenset[str] = frozenset(
     """
 a about above after again against all am an and any are aren't as at be because been before being
@@ -77,13 +85,14 @@ def strip_accents(text: str) -> str:
 def sentences(text: str) -> list[str]:
     """Split prose into sentences.
 
-    Handles the abbreviation cases that actually show up in news copy (titles,
-    ``U.S.``, ``Inc.``) rather than attempting general correctness.
+    Handles the cases that actually show up in published copy — abbreviations
+    (titles, ``U.S.``, ``Inc.``) and inline citation markers — rather than
+    attempting general correctness.
     """
     text = normalize_whitespace(text)
     if not text:
         return []
-    protected = text
+    protected = _CITATION_MARKER.sub(r"\1", text)
     for abbr in ("Mr.", "Mrs.", "Ms.", "Dr.", "Prof.", "Sr.", "Jr.", "St.", "Inc.", "Ltd.", "vs."):
         protected = protected.replace(abbr, abbr.replace(".", "\x00"))
     # Not a raw string: the replacement carries a literal NUL as the placeholder.

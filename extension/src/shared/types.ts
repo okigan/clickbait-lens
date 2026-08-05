@@ -46,6 +46,26 @@ export interface Claim {
   published_at: string | null;
 }
 
+/**
+ * Split extracted claims into the ones that can move a track record and the ones
+ * that cannot.
+ *
+ * Every surface that shows a count of claims takes it from here. The overlay
+ * once put "Claims (8)" — predictions only — in a tab above a footer reading
+ * "40 claims extracted", which counted opinions and background facts too. Two
+ * denominators, one word, and nothing on screen to tell them apart. The
+ * denominator is the argument in this project; it cannot be ambiguous in our own
+ * UI.
+ */
+export function splitClaims(claims: Claim[]): { scoreable: Claim[]; other: Claim[] } {
+  const isScoreable = (claim: Claim) =>
+    claim.kind === "prediction" || claim.kind === "headline_promise";
+  return {
+    scoreable: claims.filter(isScoreable),
+    other: claims.filter((claim) => !isScoreable(claim)),
+  };
+}
+
 export interface Trust {
   trust_index: number;
   grade: string;

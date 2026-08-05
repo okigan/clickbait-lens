@@ -75,7 +75,7 @@ test.describe("Clickbait Lens in a real browser", () => {
     await page.goto("/predictions.html");
 
     await page.getByTestId("cbl-badge").click();
-    await page.getByTestId("cbl-tab-claims").click();
+    await page.getByTestId("cbl-tab-predictions").click();
 
     const claim = page
       .getByTestId("cbl-claim")
@@ -105,7 +105,7 @@ test.describe("Clickbait Lens in a real browser", () => {
     await page.getByTestId("cbl-tab-authors").click();
     const before = Number(await page.getByTestId("cbl-trust-index").first().innerText());
 
-    await page.getByTestId("cbl-tab-claims").click();
+    await page.getByTestId("cbl-tab-predictions").click();
     const claim = page
       .getByTestId("cbl-claim")
       .filter({ hasText: "vacancy rates will exceed 40 percent" })
@@ -118,6 +118,81 @@ test.describe("Clickbait Lens in a real browser", () => {
     await expect
       .poll(async () => Number(await page.getByTestId("cbl-trust-index").first().innerText()))
       .toBeLessThan(before);
+  });
+
+  // --- Real-page shapes ----------------------------------------------------
+  //
+  // Everything above this line runs against fixtures written to match the
+  // selectors we coded for, which makes them close to circular. The three tests
+  // below come from defects a human found by pointing the extension at a real
+  // trade-journal article; academic.html reproduces that page's shape.
+
+  test("every number the panel shows about claims agrees with every other", async ({
+    context,
+  }) => {
+    // The bug this exists for: a tab reading "Claims (8)" above a footer reading
+    // "40 claims extracted". Both numbers were correct; they counted different
+    // things and used the same word. Nothing compared two numbers on one screen.
+    for (const fixture of ["/academic.html", "/predictions.html", "/overstated.html"]) {
+      const page = await context.newPage();
+      await page.goto(fixture);
+      await page.getByTestId("cbl-badge").click();
+
+      const tab = page.getByTestId("cbl-tab-predictions");
+      const tabCount = Number(/\((\d+)\)/.exec(await tab.innerText())?.[1]);
+      const footer = await page.getByTestId("cbl-claim-counts").innerText();
+      const scoreable = Number(/(\d+) scoreable/.exec(footer)?.[1]);
+
+      expect(scoreable, `${fixture}: footer disagrees with the tab`).toBe(tabCount);
+
+      await tab.click();
+      await expect(
+        page.getByTestId("cbl-claim"),
+        `${fixture}: cards shown disagree with the tab`,
+      ).toHaveCount(tabCount);
+      await page.close();
+    }
+  });
+
+  test("finds the byline on a page that ships no author metadata", async ({ context }) => {
+    const page = await context.newPage();
+    await page.goto("/academic.html");
+
+    await expect(page.getByTestId("cbl-badge-subtitle")).toContainText("Dana Wexley");
+
+    await page.getByTestId("cbl-badge").click();
+    await page.getByTestId("cbl-tab-authors").click();
+    // Six authors, Oxford comma, hyphenated surnames, no "By" prefix.
+    await expect(page.getByTestId("cbl-author")).toHaveCount(6);
+    await expect(page.getByTestId("cbl-author").nth(2)).toContainText("Margaret-Anne Rowe");
+  });
+
+  test("does not mistake academic prose for forecasting", async ({ context }) => {
+    const page = await context.newPage();
+    await page.goto("/academic.html");
+    await page.getByTestId("cbl-badge").click();
+    await page.getByTestId("cbl-tab-predictions").click();
+
+    const cards = page.getByTestId("cbl-claim");
+    // The article makes one genuinely falsifiable claim. It also contains a
+    // rhetorical future ("the studies will be arguing about the size of the
+    // effect long after…") that we still extract — a known limitation recorded
+    // in docs/TODO.md, not something to tune this fixture around. What must not
+    // happen is a page of ordinary prose reading as a dozen forecasts.
+    await expect(cards).not.toHaveCount(0);
+    expect(await cards.count()).toBeLessThanOrEqual(2);
+    await expect(cards.first()).toContainText("80 percent of enterprise engineering teams by 2027");
+
+    const shown = (await cards.allInnerTexts()).join(" ");
+    expect(shown, "'research projects' is a noun, not a forecast").not.toContain(
+      "research projects",
+    );
+    expect(shown, "reported evidence is not the author's own forecast").not.toContain(
+      "the evidence suggests",
+    );
+    expect(shown, "citation markers used to weld two sentences together").not.toContain(
+      "percent.6",
+    );
   });
 
   test("stays out of the way on pages that are not articles", async ({ context }) => {

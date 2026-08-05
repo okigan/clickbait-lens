@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSettings, saveSettings } from "../shared/api";
 import { AuthorCard } from "../content/Overlay";
-import { DEFAULT_SETTINGS, type Analysis, type Settings } from "../shared/types";
+import { DEFAULT_SETTINGS, splitClaims, type Analysis, type Settings } from "../shared/types";
 
 async function activeTabId(): Promise<number | undefined> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -126,8 +126,9 @@ export function App() {
             </span>
             <div>
               <strong>{analysis.title}</strong>
-              <small>
-                {analysis.signals.length} signal(s) · {analysis.claims.length} claim(s) ·{" "}
+              <small data-testid="popup-claim-counts">
+                {analysis.signals.length} signal(s) ·{" "}
+                {splitClaims(analysis.claims).scoreable.length} scoreable prediction(s) ·{" "}
                 {analysis.outlet_domain ?? "unknown outlet"}
               </small>
             </div>
