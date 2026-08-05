@@ -1,3 +1,6 @@
+# Override with `make serve PORT=9000` when 8787 is taken.
+PORT ?= 8787
+
 .PHONY: help install build extension serve test lint test-backend test-extension test-e2e clean
 
 # Target names say what they do. `make extension` builds the extension; the
@@ -9,7 +12,7 @@ help:
 	@echo "Run"
 	@echo "  make build           build the extension into extension/dist"
 	@echo "  make extension       alias for build"
-	@echo "  make serve           run the backend on http://127.0.0.1:8000"
+	@echo "  make serve           run the backend on http://127.0.0.1:$(PORT)"
 	@echo ""
 	@echo "Test"
 	@echo "  make test            lint + all three suites"
@@ -37,7 +40,7 @@ build:
 extension: build
 
 serve:
-	cd backend && uv run clickbait-lens
+	cd backend && CBL_PORT=$(PORT) uv run clickbait-lens
 
 test-backend:
 	cd backend && uv run pytest -q

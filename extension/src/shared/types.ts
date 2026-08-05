@@ -165,7 +165,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  apiBase: "http://127.0.0.1:8000",
+  apiBase: "http://127.0.0.1:8787",
   enabled: true,
   autoHighlight: true,
 };

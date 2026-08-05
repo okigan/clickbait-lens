@@ -11,10 +11,10 @@ def main() -> None:
     settings = get_settings()
     uvicorn.run(
         "app.main:app",
-        host="127.0.0.1",
-        port=8000,
+        host=settings.host,
+        port=settings.port,
         reload=True,
-        log_level="info" if settings.seed_on_startup else "warning",
+        log_level="info",
     )
 
 

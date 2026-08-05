@@ -1,5 +1,27 @@
 # TODO
 
+## Where things stand
+
+- **Repo**: <https://github.com/okigan/clickbait-lens>, branch `main`.
+- **Built and working**: backend, Chrome extension, YouTube support, bootstrap
+  corpus, broken-clock detection. 87 pytest + 15 Playwright, all green.
+- **Not built yet**: the web app. It is the next milestone and the reason the
+  broken-clock detector cannot yet run against a real channel — see § Now.
+- **Run it**: `make install`, `make serve` (port 8787), `make build`, then load
+  `extension/dist` unpacked. `make help` for the rest.
+
+### Loose ends carried over
+
+- [ ] Delete the stray branch `claude/clickbait-detection-extension-3p99hm` from
+      `okigan/synology-porkbun`. This project briefly lived there before moving
+      to its own repo; `main` was never touched and no PR was opened. Deleting
+      it needs the GitHub UI — the session's git proxy returns 403 on branch
+      deletion.
+- [ ] Verify the extension against a real news site and a real YouTube page.
+      Everything so far has been exercised against local fixtures, which match
+      the DOM structures we coded for by construction. Real pages will break
+      extraction in ways the fixtures cannot reveal.
+
 Ordering rule: finish one path end to end before widening. See
 `DEVELOP.md` § Working principles.
 

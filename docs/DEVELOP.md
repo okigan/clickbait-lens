@@ -159,6 +159,51 @@ step. Two failure modes seen so far and worth recognising:
 - *`chrome.storage` undefined* — the service worker was grabbed before its
   globals existed. `extensionWorker()` in `tests/fixtures.ts` polls for this.
 
+## Troubleshooting
+
+### Popup says "backend offline"
+
+The popup explains which of these it is; the causes are:
+
+| Cause | Sign | Fix |
+| --- | --- | --- |
+| Backend not running | Connection refused | `make serve` |
+| Something else on the port | `/healthz` returns 404 or unfamiliar JSON | `make serve PORT=9000`, then set the same URL in the popup |
+| Backend started after the popup opened | Was offline, now is not | Reopen the popup, or press Retry |
+| Non-localhost URL | Message names the manifest | `host_permissions` covers `127.0.0.1` and `localhost` only |
+
+Confirm from a shell, which takes the extension out of the question:
+
+```bash
+curl http://127.0.0.1:8787/healthz
+# {"status":"ok","analyzer":"heuristic","search_provider":"duckduckgo"}
+```
+
+If that returns JSON from a *different* application, it is the port collision.
+This happened on the first real run: another service owned 8000 and answered
+`/health`, while ours answers `/healthz`.
+
+### Playwright cannot find a browser
+
+`make test-e2e` needs a **full** Chromium — extensions do not load in the
+headless shell Playwright installs by default. On a fresh machine:
+
+```bash
+npx playwright install chromium
+```
+
+`e2e/tests/fixtures.ts` resolves it in this order: `CHROMIUM_PATH`, then a
+pre-installed build under `PLAYWRIGHT_BROWSERS_PATH` (how CI containers ship
+one), then Playwright's own lookup. Override with
+`CHROMIUM_PATH=/path/to/chrome make test-e2e`.
+
+### `make build` succeeds but Chrome will not load the extension
+
+`extension/scripts/verify-dist.mjs` runs on every build and asserts that each
+file the manifest references exists and is non-empty, so this should be caught
+before Chrome sees it. If Chrome still refuses, the extension card at
+`chrome://extensions` names the offending file.
+
 ## Conventions
 
 **Backend.** Python 3.11+, `uv` for everything. Ruff with `E,F,I,UP,B`,

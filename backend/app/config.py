@@ -19,6 +19,12 @@ SearchProviderName = Literal["fixture", "duckduckgo", "tavily", "brave"]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CBL_", env_file=".env", extra="ignore")
 
+    # 8000 is heavily contended — Django, FastAPI tutorials, `python -m
+    # http.server` and half of everyone's side projects all default to it.
+    # Colliding means the extension talks to somebody else's service.
+    host: str = "127.0.0.1"
+    port: int = 8787
+
     database_url: str = "sqlite+pysqlite:///./clickbait_lens.db"
 
     # "heuristic" is the LLM-free default. "llm" is opt-in and requires the

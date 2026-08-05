@@ -69,14 +69,25 @@ carries one record across outlets.
 ## Running it
 
 ```bash
-# 1. Backend — no API keys needed
-cd backend && uv sync --group dev && uv run clickbait-lens
-
-# 2. Extension
-cd extension && npm install && npm run build
-
-# 3. Load it: chrome://extensions → Developer mode → Load unpacked → extension/dist
+make install     # backend (uv), extension and e2e (npm)
+make serve       # backend on http://127.0.0.1:8787
+make build       # extension → extension/dist
 ```
+
+Then load it: `chrome://extensions` → Developer mode → **Load unpacked** →
+select `extension/dist`.
+
+Use the Make targets rather than the commands behind them — `CLAUDE.md` explains
+why that is a rule here and not a preference. `make help` lists them.
+
+**Port.** The backend defaults to **8787**, not 8000. Port 8000 is contended by
+half of everything (Django, FastAPI tutorials, `python -m http.server`), and
+pointing the extension at somebody else's service produces a confusing
+"backend offline". Override with `make serve PORT=9000`, then set the same URL
+in the extension popup.
+
+**The popup checks the backend once, when you open it.** If you start the backend
+afterwards, reopen the popup — or press Retry in the error it shows.
 
 Open a news article. A badge appears bottom-right with the clickbait score;
 click it for signals, claims, and author track records. Seed data gives two
